@@ -206,7 +206,10 @@ export function openSidebar(): void {
 
 
 export interface WorkspaceNavigationActions {
+  readonly onHomeSelected?: () => void;
   readonly onStudySelected: () => void;
+  readonly onReviewSelected?: () => void;
+  readonly onTestSelected?: () => void;
   readonly onCurriculumSelected: () => void;
 }
 
@@ -238,12 +241,18 @@ export function activateWorkspacePanel(name: string, panelId: string): void {
 
 /** Connects workspace navigation to application-owned study and curriculum actions. */
 export function initWorkspaceNavigation(actions: WorkspaceNavigationActions): void {
-  document.querySelector<HTMLElement>('[data-sidebar-nav="study"]')
-    ?.addEventListener("click", event => {
-      event.preventDefault();
-      setSidebarNavSelection("study");
-      actions.onStudySelected();
-    });
+  const bindModeLink = (name: "home" | "study" | "review" | "test", action: (() => void) | undefined): void => {
+    document.querySelector<HTMLElement>(`[data-sidebar-nav="${name}"]`)
+      ?.addEventListener("click", event => {
+        event.preventDefault();
+        setSidebarNavSelection(name);
+        action?.();
+      });
+  };
+  bindModeLink("home", actions.onHomeSelected);
+  bindModeLink("study", actions.onStudySelected);
+  bindModeLink("review", actions.onReviewSelected);
+  bindModeLink("test", actions.onTestSelected);
 
   document.querySelector<HTMLElement>('[data-sidebar-nav="curriculum"]')
     ?.addEventListener("click", event => {

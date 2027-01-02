@@ -15,7 +15,7 @@ import {
   renderWrongAnswerPanel,
   type WrongAnswerWorkedExample
 } from "@ui/study/wrong_answer_view.js";
-import { applyHintTimingAvailability } from "@ui/study/study_support_controls.js";
+import { applyHintTimingAvailability, isTestSupportDisabled } from "@ui/study/study_support_controls.js";
 import { loadStudySupportSettings } from "@core/study/study_preferences.js";
 
 const EVIDENCE_STORAGE_KEY = "bsme.assessmentEvidence.v1";
@@ -377,6 +377,7 @@ export function renderStructuredAssessmentView(
   if (question.kind !== "structured-multi-step" || question.response.kind !== "structured") {
     throw new TypeError("The structured assessment view requires a structured multi-step question.");
   }
+  const testMode = isTestSupportDisabled(document);
   applyHintTimingAvailability(document, false);
 
   const response: StructuredResponseSpec = question.response;
@@ -610,6 +611,23 @@ export function renderStructuredAssessmentView(
     latestSaved = saved;
     const isWrong = evaluation.status === "incorrect" || evaluation.status === "partial" ||
       Boolean(evaluation.fieldResults?.some(result => result.status === "incorrect"));
+    if (testMode) {
+      wrongAttemptCount = 0;
+      workedExampleShown = false;
+      showWorkedExample = false;
+      applyHintTimingAvailability(document, false);
+      feedback.className = "structured-assessment-feedback";
+      feedback.replaceChildren(element(
+        "p",
+        "structured-assessment-test-note",
+        "Answer recorded. Results appear at the end of the Test."
+      ));
+      view.dispatchEvent(new CustomEvent("bsme:assessment-evidence-changed", {
+        bubbles: true,
+        detail: { questionId: question.id, activityId: draftActivityId, evaluation, saved, testMode: true }
+      }));
+      return;
+    }
     if (isWrong) {
       wrongAttemptCount += 1;
       showWorkedExample = false;
@@ -623,11 +641,11 @@ export function renderStructuredAssessmentView(
     applyEvaluationState(evaluation);
     view.dispatchEvent(new CustomEvent("bsme:assessment-evidence-changed", {
       bubbles: true,
-      detail: { questionId: question.id, evaluation, saved }
+      detail: { questionId: question.id, activityId: draftActivityId, evaluation, saved }
     }));
   });
 
-  if (previous && !useDraft) {
+  if (previous && !useDraft && !testMode) {
     latestEvaluation = previous.evaluation;
     latestSubmission = previous.submission;
     latestSaved = true;

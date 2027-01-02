@@ -53,6 +53,11 @@ import {
 import { buildEquationSelectionExercise } from "./src/core/knowledge/equation_path.js";
 import { renderEquationSelectionView } from "./src/ui/equations/equation_selection_view.js";
 import { renderStudyLauncherView, renderStudySessionBar as renderStudySessionBarView, renderStudySummaryView } from "./src/ui/study/study_launcher_view.js";
+import type { StudySummaryTestResult } from "./src/ui/study/study_launcher_view.js";
+import { renderStudyReadingView } from "./src/ui/study/study_reading_view.js";
+import { normalizeLearnerMode, normalizeQuestionCountForMode, launchModeForLearnerMode, TEST_TIME_LIMIT_SECONDS, type LearnerMode } from "./src/core/study/learning_modes.js";
+import { appendTestResult, computeTestMastery, loadTestRecords, TEST_MASTERY_MIN_GAP_MS, TEST_MASTERY_REQUIRED_PASSES, TEST_PASS_RATIO } from "./src/core/mastery/test_mastery.js";
+import { computeTestSessionResult } from "./src/core/study/test_session_result.js";
 import { renderStudySecondarySurfaces } from "./src/ui/study/study_secondary_surfaces.js";
 import { renderStudyLessonView } from "./src/ui/study/study_lesson_view.js";
 import { renderLearningCheckView } from "./src/ui/study/learning_check_view.js";
@@ -101,6 +106,7 @@ import {
   loadStudySupportSettings, saveStudySupportSettings
 } from "./src/core/study/study_preferences.js";
 import { generateUnitConversionExercise } from "./src/core/physics/unit_conversion_activity.js";
+import { isTestSupportDisabled } from "./src/ui/study/study_support_controls.js";
 import { renderUnitConversionView } from "./src/ui/unit/unit_conversion_view.js";
 import { initializeThemeController } from "./src/ui/theme_controller.js";
 import { hydrateOcticons } from "./src/ui/octicons.js";
@@ -337,7 +343,7 @@ const curriculumExplorerController = new CurriculumExplorerController({
   },
   render: renderCurriculumExplorerView,
   onBack: () => {
-    setSidebarNavSelection("study");
+    learnerMode = "home";
     applyAppMode();
   },
   onOpenTopics: openCurriculumSelector,
@@ -348,6 +354,8 @@ const curriculumExplorerController = new CurriculumExplorerController({
 });
 
 let appMode: "study" | "problems" | "mcq" = "study";
+let learnerMode: LearnerMode = "home";
+const testQuestionCredits = new Map<string, number>();
 let selectedTopicIds: string[] = loadSelectedTopicIds(localStorage, hasTopic);
 let selectedMeslKnowledgeTopicIds: string[] = [];
 let selectedStudyActivityTypes: StudyActivityType[] = loadStudyActivityTypes();
@@ -705,8 +713,9 @@ function renderReviewLaterSurface(flowState: LearnerFlowState, topicMastery: rea
   studyActivePanel = "view-study";
 }
 
-function renderMasterySurface(flowState: LearnerFlowState, topicMastery: readonly FlowTopicMasteryInput[], reviewItems: readonly FlowReviewItemInput[]): void {
+function renderMasterySurface(flowState: LearnerFlowState, topicMastery: readonly FlowTopicMasteryInput[], reviewItems: readonly FlowReviewItemInput[], testMastery: readonly { topicId: string; title: string; mastered: boolean; passedTests: number; totalTests: number; requiredPasses: number; criterion: number; requiredGapHours: number }[] = []): void {
   renderMasteryView(document.getElementById("view-study"), {
+    testMastery,
     topics: topicMastery,
     reviewItems,
     selectedActivityTypes: selectedStudyActivityTypes,
@@ -852,9 +861,102 @@ function problemSignature(topic: CurrentTopic | null, problem: CurrentProblem | 
   return [topic?.id ?? "", problem?.title ?? "", problem?.statement ?? ""].join("|");
 }
 
+function syncLearningModeAttribute(testOverride = false): void {
+  const test = testOverride ||
+    learnerMode === "test" ||
+    (studyState?.status === "active" && studyState.plan.launchMode === "test");
+  document.body?.setAttribute("data-learning-mode", test ? "test" : learnerMode);
+}
+
+function setLearnerMode(mode: unknown): void {
+  learnerMode = normalizeLearnerMode(mode);
+  if (studyState?.status === "active" && studyCurrentActivity && studyActivePanel) {
+    setSidebarNavSelection(learnerMode);
+    setActivePanel(studyActivePanel);
+    renderStudySessionBar();
+    syncLearningModeAttribute();
+    return;
+  }
+  reviewLaterOpen = false;
+  masteryOpen = false;
+  atlasOpen = false;
+  learningCheckOpen = false;
+  mockExamOpen = false;
+  applyAppMode();
+}
+
+interface TestMasterySummaryEntry {
+  readonly topicId: string;
+  readonly title: string;
+  readonly mastered: boolean;
+  readonly passedTests: number;
+  readonly totalTests: number;
+  readonly requiredPasses: number;
+  readonly criterion: number;
+  readonly requiredGapHours: number;
+}
+
+function buildTestMasterySummaries(): TestMasterySummaryEntry[] {
+  const records = loadTestRecords(localStorage);
+  const manifestById = new Map(TOPIC_MANIFEST.map(entry => [entry.id, entry]));
+  return selectedTopicIds.map(topicId => {
+    const summary = computeTestMastery(records, topicId);
+    return {
+      topicId,
+      title: manifestById.get(topicId)?.title ?? topicId,
+      mastered: summary.mastered,
+      passedTests: summary.passedTests,
+      totalTests: summary.totalTests,
+      requiredPasses: summary.requiredPasses,
+      criterion: summary.criterion,
+      requiredGapHours: summary.requiredGapMs / 3600000
+    };
+  });
+}
+
+function renderStudyReadingScreen(): void {
+  const view = document.getElementById("view-study");
+  if (!view) return;
+  view.classList.remove("study-launcher", "study-summary", "study-activity-error", "study-lesson");
+  view.classList.add("study-reading");
+  const seen = loadLessonSeen(localStorage);
+  const manifestById = new Map(TOPIC_MANIFEST.map(entry => [entry.id, entry]));
+  const topics = selectedTopicIds.map(topicId => {
+    const lesson = lessonForTopic(topicId);
+    return {
+      topicId,
+      title: manifestById.get(topicId)?.title ?? lesson?.title ?? topicId,
+      hasLesson: Boolean(lesson),
+      seen: seen.has(topicId)
+    };
+  });
+  renderStudyReadingView(view, {
+    topics,
+    onOpenLesson: openLesson,
+    onOpenTopics: openCurriculumSelector,
+    onSelectMode: setLearnerMode
+  });
+  const bar = document.getElementById("study-session-bar");
+  if (bar) { bar.hidden = true; bar.replaceChildren(); }
+  setSidebarNavSelection("study");
+  setActivePanel("view-study");
+  studyActivePanel = "view-study";
+  renderStudySecondarySurfaces(document.getElementById("study-surfaces"), {
+    onOpenReviewLater: () => setStudySurface("review-later"),
+    onOpenLearningCheck: () => setStudySurface("learning-check"),
+    onOpenMastery: () => setStudySurface("mastery"),
+    onOpenAtlas: () => setStudySurface("atlas"),
+    onOpenMockExam: () => setStudySurface("mock-exam"),
+    onChangeTopicScope: openCurriculumSelector
+  });
+  syncLearningModeAttribute();
+}
+
 function renderStudyHome(): void {
   hideSkipNotice(skipStatusElement());
+  syncLearningModeAttribute();
   const { topicMastery, reviewItems } = buildStudyHomeFlowData();
+  const testMastery = buildTestMasterySummaries();
   const mcqQuestionCountMax = getSelectedMcqQuestionCountMax();
   const flowState = computeLearnerFlowState({
     selectedActivityTypes: selectedStudyActivityTypes,
@@ -868,7 +970,7 @@ function renderStudyHome(): void {
   });
   const masteredCount = flowState.mastery.masteredCount;
   if (masteryOpen) {
-    renderMasterySurface(flowState, topicMastery, reviewItems);
+    renderMasterySurface(flowState, topicMastery, reviewItems, testMastery);
     return;
   }
   if (atlasOpen) {
@@ -914,6 +1016,25 @@ function renderStudyHome(): void {
     renderMeleExamView(document.getElementById("view-study"), { predictedReadiness });
     return;
   }
+  if (studyState?.status === "paused") {
+    studyCommands.dispatch("restore");
+    return;
+  }
+  if (studyState?.status === "ended") {
+    renderStudySummary();
+    return;
+  }
+  if (learnerMode === "study") {
+    renderStudyReadingScreen();
+    return;
+  }
+  const screenMode = learnerMode === "test" ? "test" : learnerMode === "review" ? "review" : "home";
+  const questionMode = screenMode === "test" ? "test" : "review";
+  const sessionSettingsForMode: StudySessionSettings = {
+    ...studySessionSettings,
+    questionCount: normalizeQuestionCountForMode(questionMode, studySessionSettings.questionCount),
+    testTimerSeconds: TEST_TIME_LIMIT_SECONDS
+  };
   renderStudyHomeView({
     root: document.getElementById("view-study"),
     sessionBar: document.getElementById("study-session-bar"),
@@ -922,8 +1043,8 @@ function renderStudyHome(): void {
     mcqBankCount: selectedMcqIds.length,
     mcqQuestionCountMax,
     selectedActivityTypes: selectedStudyActivityTypes,
-    launchMode: studyLaunchMode,
-    sessionSettings: studySessionSettings,
+    launchMode: launchModeForLearnerMode(questionMode),
+    sessionSettings: sessionSettingsForMode,
     supportSettings: studySupportSettings,
     topicMastery,
     progress: {
@@ -933,11 +1054,15 @@ function renderStudyHome(): void {
     },
     weakSpots: flowState.mastery.weakSpots,
     flowState,
+    screenMode,
+    onSelectMode: setLearnerMode,
+    testMastery,
+    sidebarSelection: learnerMode,
     renderLauncher: renderStudyLauncherView,
     onRestore: () => studyCommands.dispatch("restore"),
     onRenderSummary: renderStudySummary,
     onLaunchModeChange: mode => studyCommands.dispatch("launch-mode", { mode }),
-    onSessionSettingsChange: patch => studyCommands.dispatch("settings", patch),
+    onSessionSettingsChange: patch => updateStudySessionSettings({ ...patch, testTimerSeconds: TEST_TIME_LIMIT_SECONDS }),
     onSupportSettingsChange: patch => updateStudySupportSettings(patch),
     ...(selectedTopicIds.includes(dieselCycleLesson.topicId)
       ? { onOpenLesson: () => openLesson(dieselCycleLesson.topicId) }
@@ -980,6 +1105,7 @@ function dispatchSkipActivity(activityId: string): SkipFlow | null {
 }
 
 function renderStudySessionBar(): void {
+  syncLearningModeAttribute();
   renderStudySessionBarView(document.getElementById("study-session-bar"), studyState, {
     onSkip: activityId => {
       const flow = dispatchSkipActivity(activityId);
@@ -1141,8 +1267,11 @@ function renderLessonGate({
 function openLesson(topicId: string): void {
   const view = document.getElementById("view-study");
   if (!view) return;
+  learnerMode = "study";
+  setSidebarNavSelection("study");
+  syncLearningModeAttribute();
   view.replaceChildren();
-  view.classList.remove("study-launcher", "study-summary", "study-activity-error");
+  view.classList.remove("study-launcher", "study-summary", "study-activity-error", "study-reading");
   const lesson = lessonForTopic(topicId);
   if (!lesson) return;
   renderStudyLessonView(view, {
@@ -1168,8 +1297,15 @@ function openLesson(topicId: string): void {
 
 async function startStudySession(input: unknown = {}): Promise<unknown> {
   const config = isRecord(input) ? input : {};
-  const activityTypes = Array.isArray(config.activityTypes) ? config.activityTypes.filter((item): item is StudyActivityType => item === "problem" || item === "mcq" || item === "equation-selection" || item === "unit-conversion") : [];
-  const questionQuota = typeof config.questionQuota === "number" ? config.questionQuota : studySessionSettings.questionCount;
+  const sessionMode: LearnerMode = learnerMode === "test" ? "test" : "review";
+  const launchMode = launchModeForLearnerMode(sessionMode);
+  const requestedTypes = Array.isArray(config.activityTypes) ? config.activityTypes.filter((item): item is StudyActivityType => item === "problem" || item === "mcq" || item === "equation-selection" || item === "unit-conversion") : [];
+  const activityTypes = launchMode === "test"
+    ? requestedTypes.filter(type => type === "problem" || type === "mcq")
+    : requestedTypes;
+  const rawQuota = typeof config.questionQuota === "number" ? config.questionQuota : studySessionSettings.questionCount;
+  const questionQuota = normalizeQuestionCountForMode(sessionMode, rawQuota);
+  testQuestionCredits.clear();
   // The activity workspace is the primary learning surface; hide next-session controls.
   closeSidebar();
   const launchInput = {
@@ -1177,18 +1313,19 @@ async function startStudySession(input: unknown = {}): Promise<unknown> {
     selectedActivityTypes: selectedStudyActivityTypes,
     topicIds: selectedTopicIds,
     selectedMcqIds,
-    launchMode: studyLaunchMode,
+    launchMode,
     questionQuota,
-    testTimerSeconds: studySessionSettings.testTimerSeconds
+    testTimerSeconds: TEST_TIME_LIMIT_SECONDS
   };
-  // Lesson soft gate: the first session on a new topic opens with the lesson.
+  // Lesson soft gate: the first practice session on a new topic opens with the lesson.
   // Skip is always visible and records no credit. Completion marks it seen.
-  const seen = loadLessonSeen(localStorage);
-  const pending = lessonTopicPending(selectedTopicIds, seen, lessonTopicIds);
-
-  if (pending) {
-    renderLessonGate({ topicId: pending, launchInput });
-    return;
+  if (launchMode !== "test") {
+    const seen = loadLessonSeen(localStorage);
+    const pending = lessonTopicPending(selectedTopicIds, seen, lessonTopicIds);
+    if (pending) {
+      renderLessonGate({ topicId: pending, launchInput });
+      return;
+    }
   }
   return launchStudySession(launchInput, studySessionLauncherServices);
 }
@@ -1244,6 +1381,38 @@ function renderStudySummary(): void {
   // The sidebar contains next-session controls and dense curriculum navigation;
   // collapse it so the learner can focus on the just-finished session summary.
   closeSidebar();
+  learnerMode = studyState.plan.launchMode === "test" ? "test" : "review";
+  let testResult: StudySummaryTestResult | undefined;
+  if (studyState.plan.launchMode === "test") {
+    const computed = computeTestSessionResult(studyState);
+    const topicIds = studyState.plan.scope.topicIds;
+    const appended = appendTestResult({
+      sessionId: studyState.plan.sessionId,
+      topicIds,
+      correct: computed.correct,
+      total: computed.total,
+      completedAt: studyState.endedAt ?? Date.now()
+    }, localStorage);
+    const records = loadTestRecords(localStorage);
+    const summaries = topicIds.map(topicId => computeTestMastery(records, topicId));
+    const mastered = summaries.length > 0 && summaries.every(summary => summary.mastered);
+    const passedTests = summaries.length > 0
+      ? summaries.reduce((lowest, summary) => Math.min(lowest, summary.passedTests), summaries[0]?.passedTests ?? 0)
+      : 0;
+    testResult = {
+      correct: computed.correct,
+      total: computed.total,
+      score: computed.score,
+      passed: computed.passed,
+      mastered,
+      passedTests,
+      requiredPasses: TEST_MASTERY_REQUIRED_PASSES,
+      criterion: TEST_PASS_RATIO,
+      requiredGapHours: TEST_MASTERY_MIN_GAP_MS / 3600000,
+      recorded: appended.success
+    };
+  }
+  syncLearningModeAttribute(studyState.plan.launchMode === "test");
   const returnToStudyActivities = (openTopics: boolean): void => {
     studyState = null;
     studyCurrentActivity = null;
@@ -1255,7 +1424,8 @@ function renderStudySummary(): void {
   };
   renderStudySummaryView(document.getElementById("view-study"), studyState, {
     onBackToActivities: () => returnToStudyActivities(false),
-    onChangeTopic: () => returnToStudyActivities(true)
+    onChangeTopic: () => returnToStudyActivities(true),
+    ...(testResult ? { testResult } : {})
   });
   renderStudySecondarySurfaces(document.getElementById("study-surfaces"), {
     onOpenReviewLater: () => setStudySurface("review-later"),
@@ -1280,6 +1450,7 @@ function updateProblemContinueButton(): void {
 }
 
 async function renderCurrentStudyActivity(): Promise<void> {
+  syncLearningModeAttribute();
   await renderStudyActivityWithRecovery({
     getCurrentActivityId: () => studyState ? getCurrentStudyActivity(studyState)?.activityId ?? null : null,
     isCurrentActiveActivity: activityId => Boolean(
@@ -1622,13 +1793,14 @@ function applyAppMode(): void {
     hasActiveStudyActivity: studyState?.status === "active" && Boolean(studyCurrentActivity && studyActivePanel),
     activePanel: studyActivePanel,
     setAppMode: mode => { appMode = mode; },
-    setSidebarNavSelection,
+    setSidebarNavSelection: () => setSidebarNavSelection(learnerMode),
     setActivePanel,
     renderSessionBar: renderStudySessionBar,
     renderStudyHome,
     refreshCurriculumSelector
   });
   if (appMode !== "problems") setProblemQuery(null);
+  syncLearningModeAttribute();
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
@@ -1644,7 +1816,10 @@ document.addEventListener("DOMContentLoaded", async () => {
   markAppPerformance("custom-mcq-manifests-ready");
   initSidebarView();
   initWorkspaceNavigation({
-    onStudySelected: applyAppMode,
+    onHomeSelected: () => setLearnerMode("home"),
+    onStudySelected: () => setLearnerMode("study"),
+    onReviewSelected: () => setLearnerMode("review"),
+    onTestSelected: () => setLearnerMode("test"),
     onCurriculumSelected: () => { void openCurriculumExplorer(); }
   });
   document.querySelectorAll("[data-sidebar-nav]").forEach(item => {
@@ -1706,6 +1881,22 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   document.addEventListener(MASTERY_CHANGED_EVENT, () => {
     refreshMcqMasteryProjection();
+  });
+
+  document.addEventListener("bsme:assessment-evidence-changed", rawEvent => {
+    const detail = rawEvent instanceof CustomEvent && isRecord(rawEvent.detail) ? rawEvent.detail : {};
+    const activityId = typeof detail.activityId === "string" && detail.activityId ? detail.activityId : null;
+    if (!activityId || !studyState || studyState.status !== "active" || studyState.plan.launchMode !== "test") return;
+    const evaluation = isRecord(detail.evaluation) ? detail.evaluation : null;
+    const status = evaluation && typeof evaluation.status === "string" ? evaluation.status : "";
+    const credit = status === "correct" ? 1 : status === "partial" ? 0.5 : 0;
+    testQuestionCredits.set(activityId, credit);
+    const previous = isRecord(studyState.currentActivityState) && studyState.currentActivityState.activityId === activityId
+      ? studyState.currentActivityState
+      : { activityId, topicId: currentTopic?.id ?? null, hasProblemSnapshot: true };
+    const checkpoint = checkpointStudyCommand({ ...previous, testCredit: credit });
+    if (checkpoint.success) studyState = checkpoint.state;
+    persistStudyState();
   });
 
   const btnBack = document.getElementById("btn-back-to-problem");
@@ -1806,6 +1997,23 @@ async function onCurriculumSelectionChange(selection: unknown): Promise<void> {
   }
 }
 
+function currentProblemCompletionDetails(activityId: string | undefined): Record<string, unknown> {
+  if (!activityId || !studyState || studyState.status !== "active" || studyState.plan.launchMode !== "test") return {};
+  const recorded = testQuestionCredits.get(activityId);
+  if (typeof recorded === "number") return { correct: recorded, total: 1 };
+  const snapshot = isRecord(studyState.currentActivityState) && studyState.currentActivityState.activityId === activityId
+    ? studyState.currentActivityState
+    : null;
+  if (snapshot && typeof snapshot.testCredit === "number") return { correct: snapshot.testCredit, total: 1 };
+  const steps = currentProblem?.solution.filter(step => step.isFaded !== true) ?? [];
+  const allClean = steps.length > 0 && steps.every(step => {
+    const attempt = step as { wrongAttempts?: unknown; draftStatus?: unknown };
+    return (typeof attempt.wrongAttempts !== "number" || attempt.wrongAttempts === 0) &&
+      attempt.draftStatus !== "wrong" && attempt.draftStatus !== "partial";
+  });
+  return { correct: allClean ? 1 : 0, total: 1 };
+}
+
 function setupHeaderActions(): void {
   initMasteryTransfer({
     exportMasteryJSON,
@@ -1827,7 +2035,8 @@ function setupHeaderActions(): void {
       if (appMode === "study" && studyCurrentActivity?.type === "problem") {
         if (!nextBtn.disabled) studyCommands.dispatch("complete", {
           activityId: nextBtn.dataset.studyActivityId,
-          status: "completed"
+          status: "completed",
+          details: currentProblemCompletionDetails(nextBtn.dataset.studyActivityId)
         });
       } else {
         generateNewProblem();
@@ -1846,9 +2055,11 @@ function setupHeaderActions(): void {
 
   const studyFeedback = document.getElementById("study-feedback");
   document.getElementById("btn-hint")?.addEventListener("click", () => {
+    if (isTestSupportDisabled(document)) return;
     if (studyFeedback) studyFeedback.textContent = "Hint: check the given values and units, then solve for the requested quantity.";
   });
   document.getElementById("btn-worked-example")?.addEventListener("click", () => {
+    if (isTestSupportDisabled(document)) return;
     if (studyFeedback) studyFeedback.textContent = "Worked example: follow the solution steps below, then explain why the first step is valid.";
     document.getElementById("btn-toggle-all")?.click();
     const selfExplanation = document.querySelector<HTMLDetailsElement>(".study-self-explanation");

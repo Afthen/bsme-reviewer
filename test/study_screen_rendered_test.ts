@@ -181,3 +181,72 @@ it("wrong-answer feedback names the principle, offers three controls with one pr
     await browser.close();
   }
 });
+
+async function startTestSession(viewport: { width: number; height: number } = { width: 1365, height: 900 }) {
+  const browser = await chromium.launch();
+  const page = await browser.newPage({ viewport });
+  await page.addInitScript(() => {
+    localStorage.setItem("bsme.selectedTopicIds", JSON.stringify(["shafting_rigidity_deflection"]));
+    localStorage.setItem("bsme.selectedMcqIds", JSON.stringify([]));
+    localStorage.setItem("bsme.themeMode", "light");
+    localStorage.setItem("bsme.studyActivityTypes.v1", JSON.stringify(["problem"]));
+    localStorage.setItem("bsme.studyLaunchMode.v1", "study");
+  });
+  const port = (server.address() as { port: number }).port;
+  await page.goto("http://127.0.0.1:" + port + "/");
+  await page.waitForTimeout(1000);
+  await page.locator('[data-sidebar-nav="test"]').click();
+  await page.locator("#view-study .study-launcher-title").waitFor({ state: "visible", timeout: 15000 });
+  await page.locator("#view-study .study-launcher-start").click();
+  await page.locator("#view-problem #p-title").waitFor({ state: "visible", timeout: 60000 });
+  return { browser, page };
+}
+
+it("Test mode hides hints and worked examples, shows no wrong-answer panel, and records the result", async () => {
+  const { browser, page } = await startTestSession();
+  try {
+    const started = await page.evaluate(() => {
+      const session = JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null");
+      const support = document.querySelector(".study-support-panel");
+      return {
+        learningMode: document.body.dataset.learningMode,
+        launchMode: session?.plan?.launchMode,
+        timer: session?.testDeadlineAt ?? null,
+        supportDisplay: support ? getComputedStyle(support).display : "missing",
+        hintDisabled: document.querySelector("#btn-hint")?.disabled,
+        workedDisabled: document.querySelector("#btn-worked-example")?.disabled,
+        queueLength: session?.queue?.length
+      };
+    });
+    assert.equal(started.learningMode, "test");
+    assert.equal(started.launchMode, "test");
+    assert.equal(started.timer, null);
+    assert.equal(started.supportDisplay, "none");
+    assert.equal(started.hintDisabled, true);
+    assert.equal(started.workedDisabled, true);
+    assert.ok((started.queueLength ?? 0) >= 10);
+
+    const values = page.locator(".structured-assessment-form .structured-assessment-value");
+    const count = await values.count();
+    for (let index = 0; index < count; index += 1) await values.nth(index).fill("123456");
+    await page.locator(".structured-assessment-submit").click();
+    await page.locator(".structured-assessment-test-note").waitFor({ state: "visible", timeout: 10000 });
+    assert.equal(await page.locator(".wrong-answer-feedback").count(), 0);
+
+    await page.getByRole("button", { name: "End session", exact: true }).click();
+    await page.locator(".study-summary-test-result").waitFor({ state: "visible", timeout: 15000 });
+    const result = await page.evaluate(() => {
+      const stored = JSON.parse(localStorage.getItem("bsme.testRecords.v1") || "null");
+      return {
+        scoreText: document.querySelector(".study-summary-test-score")?.textContent ?? "",
+        records: Array.isArray(stored?.records) ? stored.records : []
+      };
+    });
+    assert.match(result.scoreText, /Not passed/);
+    assert.equal(result.records.length, 1);
+    assert.equal(result.records[0].passed, false);
+    assert.ok(result.records[0].total >= 10);
+  } finally {
+    await browser.close();
+  }
+});

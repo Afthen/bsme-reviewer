@@ -7,7 +7,7 @@ const bankId = "mcq_pipe_cns_01_psychrometrics";
 const storageSeed = {
   "bsme.selectedTopicIds": JSON.stringify([topicId]),
   "bsme.selectedMcqIds": JSON.stringify([bankId]),
-  "bsme.studySessionSettings.v1": JSON.stringify({ questionCount: 2, testTimerSeconds: 0 })
+  "bsme.studySessionSettings.v1": JSON.stringify({ questionCount: 5, testTimerSeconds: 0 })
 };
 
 async function waitForApp(page) {
@@ -23,9 +23,8 @@ async function startSharedQueue(page, activityTypes, seed) {
   return page.evaluate(async ({ activityTypes, bankId }) => {
     const { dispatchStudyCommand } = await import(new URL("/app.js", location.origin).href);
     dispatchStudyCommand("activity-selection", { activityTypes });
-    dispatchStudyCommand("launch-mode", { mode: "study" });
-    dispatchStudyCommand("settings", { questionCount: 2, testTimerSeconds: 0 });
-    const started = await dispatchStudyCommand("start", { activityTypes, questionQuota: 2 });
+    dispatchStudyCommand("settings", { questionCount: 5, testTimerSeconds: 0 });
+    const started = await dispatchStudyCommand("start", { activityTypes, questionQuota: 5 });
     if (!started?.success) throw new Error("Shared Study session did not start: " + JSON.stringify(started));
     return {
       queue: started.state.queue.map(item => ({ activityId: item.activityId, type: item.type })),
@@ -71,16 +70,16 @@ async function runIntermediateMcqQueue() {
     seed: 39301
   }, async ({ page }) => {
     const started = await startSharedQueue(page, ["mcq", "problem"], 39301);
-    assert.deepEqual(started.queue.map(item => item.type), ["mcq", "problem"]);
+    assert.deepEqual(started.queue.map(item => item.type), ["mcq", "problem", "mcq", "problem", "mcq"]);
     assert.equal(started.cursor, 0);
-    assert.equal(started.quota, 2);
+    assert.equal(started.quota, 5);
     await finishCurrentMcqStudyActivity(page);
     const summaryState = await readSession(page);
     assert.deepEqual(summaryState, {
       status: "active",
       cursor: 0,
-      quota: 2,
-      queue: ["mcq", "problem"],
+      quota: 5,
+      queue: ["mcq", "problem", "mcq", "problem", "mcq"],
       presented: started.queue[0].activityId,
       current: "mcq",
       outcomes: []
@@ -98,15 +97,15 @@ async function runIntermediateMcqQueue() {
     assert.deepEqual(advanced, {
       status: "active",
       cursor: 1,
-      quota: 2,
-      queue: ["mcq", "problem"],
+      quota: 5,
+      queue: ["mcq", "problem", "mcq", "problem", "mcq"],
       presented: advanced.presented,
       current: "problem",
       outcomes: [{ type: "mcq", status: "completed" }]
     });
     assert.ok(advanced.presented);
     const progress = (await page.locator("#study-session-bar .study-session-progress").innerText()).trim();
-    assert.match(progress, /Question 2 \/ 2 · Problem solving/);
+    assert.match(progress, /Question 2 \/ 5 · Problem solving/);
     return { started, summaryState, advanced, progress };
   });
 }
@@ -120,7 +119,7 @@ async function runFinalMcqQueue() {
     seed: 39302
   }, async ({ page }) => {
     const started = await startSharedQueue(page, ["problem", "mcq"], 39302);
-    assert.deepEqual(started.queue.map(item => item.type), ["problem", "mcq"]);
+    assert.deepEqual(started.queue.map(item => item.type), ["problem", "mcq", "problem", "mcq", "problem"]);
     assert.equal(started.cursor, 0);
     const skipped = await page.evaluate(async activityId => {
       const { dispatchStudyCommand } = await import(new URL("/app.js", location.origin).href);
@@ -136,22 +135,50 @@ async function runFinalMcqQueue() {
     const summaryState = await readSession(page);
     assert.equal(summaryState.status, "active");
     assert.equal(summaryState.cursor, 1);
-    assert.equal(summaryState.quota, 2);
-    assert.deepEqual(summaryState.queue, ["problem", "mcq"]);
+    assert.equal(summaryState.quota, 5);
+    assert.deepEqual(summaryState.queue, ["problem", "mcq", "problem", "mcq", "problem"]);
     assert.deepEqual(summaryState.outcomes, [{ type: "problem", status: "skipped" }]);
     assert.equal(summaryState.presented, started.queue[1].activityId);
     await mkdir("browser-artifacts/shared-study-queue", { recursive: true });
     await page.screenshot({ path: "browser-artifacts/shared-study-queue/final-mcq-activity-summary.png", fullPage: true });
     await page.getByRole("button", { name: "Continue Study", exact: true }).click();
+    await page.waitForFunction(() => {
+      const session = JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null");
+      return session?.cursor === 2 && session?.queue?.[2]?.type === "problem";
+    }, null, { timeout: 30000 });
+    for (let index = 2; index < started.queue.length; index++) {
+      const item = started.queue[index];
+      if (item.type === "problem") {
+        const result = await page.evaluate(async activityId => {
+          const { dispatchStudyCommand } = await import(new URL("/app.js", location.origin).href);
+          return dispatchStudyCommand("skip", { activityId });
+        }, item.activityId);
+        assert.equal(result?.success, true);
+      } else {
+        await finishCurrentMcqStudyActivity(page);
+        if (index < started.queue.length - 1) {
+          await page.getByRole("button", { name: "Continue Study", exact: true }).click();
+        }
+      }
+      if (index < started.queue.length - 1) {
+        await page.waitForFunction(expectedCursor => {
+          const session = JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null");
+          return session?.status === "active" && session?.cursor === expectedCursor;
+        }, index + 1, { timeout: 30000 });
+      }
+    }
     await page.locator("#view-study.study-summary h1").waitFor({ state: "visible", timeout: 30000 });
     const ended = await readSession(page);
     assert.equal(ended.status, "ended");
-    assert.equal(ended.cursor, 2);
-    assert.equal(ended.quota, 2);
-    assert.deepEqual(ended.queue, ["problem", "mcq"]);
+    assert.equal(ended.cursor, 5);
+    assert.equal(ended.quota, 5);
+    assert.deepEqual(ended.queue, ["problem", "mcq", "problem", "mcq", "problem"]);
     assert.deepEqual(ended.outcomes, [
       { type: "problem", status: "skipped" },
-      { type: "mcq", status: "completed" }
+      { type: "mcq", status: "completed" },
+      { type: "problem", status: "skipped" },
+      { type: "mcq", status: "completed" },
+      { type: "problem", status: "skipped" }
     ]);
     assert.equal((await page.locator("#view-study.study-summary h1").innerText()).trim(), "Study session complete");
     await page.screenshot({ path: "browser-artifacts/shared-study-queue/final-study-session-summary.png", fullPage: true });

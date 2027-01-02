@@ -824,11 +824,11 @@ async function runEmptyStudyLauncherActivitySelectionJourney() {
     await waitForApp(page);
     await page.getByRole("button", { name: "Choose activities", exact: true }).click();
     assert.equal(await page.locator("#btn-hamburger").getAttribute("aria-expanded"), "true");
-    assert.equal(await page.locator('[data-sidebar-nav="study"]').getAttribute("aria-current"), "page");
+    assert.equal(await page.locator('[data-sidebar-nav="home"]').getAttribute("aria-current"), "page");
     assert.equal(await page.locator('[data-sidebar-nav="topics"]').getAttribute("aria-current"), null);
     const choices = await page.locator("#study-activity-selector [data-activity-type]").count();
     assert.equal(choices, 4);
-    return { drawerOpen: true, activeDestination: "study", activityChoices: choices };
+    return { drawerOpen: true, activeDestination: "home", activityChoices: choices };
   });
 }
 
@@ -846,6 +846,8 @@ async function runTestModeEligibilityJourney() {
     seed: 32041
   }, async ({ page }) => {
     await waitForApp(page);
+    await page.locator('[data-sidebar-nav="test"]').click();
+    await page.locator("#view-study .study-launcher-title").waitFor({ state: "visible", timeout: 15000 });
     const testState = await page.evaluate(() => ({
       copy: document.querySelector("#view-study .study-launcher-empty")?.innerText || "",
       selected: [...document.querySelectorAll("#study-activity-selector [data-activity-type][aria-checked='true']")]
@@ -857,7 +859,7 @@ async function runTestModeEligibilityJourney() {
     assert.deepEqual(testState.selected, ["equation-selection", "unit-conversion"]);
     assert.equal(testState.startDisabled, true);
 
-    await page.locator('#view-study .study-launcher-mode-choice[data-launch-mode="study"]').click();
+    await page.locator('[data-sidebar-nav="review"]').click();
     await page.locator('#view-study .study-launcher-item[data-activity-type="equation-selection"]').waitFor({ state: "visible" });
     await page.locator('#view-study .study-launcher-item[data-activity-type="unit-conversion"]').waitFor({ state: "visible" });
     const studyState = await page.evaluate(() => ({
@@ -2813,7 +2815,7 @@ async function runPhoneKeyboardA11yJourney() {
     assert.equal(firstOverflow, false, "first view must not overflow horizontally on phone");
 
     // Start the session using keyboard only.
-    const start = page.getByRole("button", { name: "Start Study session", exact: true });
+    const start = page.getByRole("button", { name: "Start Review session", exact: true });
     await start.waitFor({ state: "visible", timeout: 15000 });
     await start.focus();
     await page.keyboard.press("Enter");
@@ -3096,7 +3098,7 @@ async function runHomeAndTopicJourney({ name, viewport, mobile = false }: { name
     await waitForApp(page);
 
     await page.locator("#view-study .study-launcher-title").waitFor({ state: "visible", timeout: 15000 });
-    assert.equal((await page.locator("#view-study .study-launcher-title").innerText()).trim(), "Study");
+    assert.equal((await page.locator("#view-study .study-launcher-title").innerText()).trim(), "Home");
     await page.locator("#view-study .study-home-target").waitFor({ state: "visible", timeout: 15000 });
     await page.locator("#view-study .study-home-target-title").waitFor({ state: "visible", timeout: 15000 });
     assert.ok((await page.locator("#view-study .study-home-target-title").innerText()).trim().length > 0,

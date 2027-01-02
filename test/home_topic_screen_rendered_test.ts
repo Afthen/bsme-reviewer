@@ -80,7 +80,7 @@ it("first view shows target, mastery state, one next action, and collapsed secon
     assert.deepEqual(detailsState, { flowOpen: false, sessionsOpen: false });
     const enabledPrimaryActions = await page.locator("#view-study .btn-primary:not([disabled])").count();
     assert.equal(enabledPrimaryActions, 1, "the first view must offer one enabled next action");
-    await page.locator(".study-launcher-change-scope").click();
+    await page.locator(".study-home-change-scope").click();
     await page.waitForFunction(() => document.getElementById("btn-hamburger")?.getAttribute("aria-expanded") === "true", null, { timeout: 10000 });
     assert.equal(await page.locator('[data-sidebar-nav="topics"]').getAttribute("aria-current"), "page");
   } finally {
