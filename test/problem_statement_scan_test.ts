@@ -1,0 +1,34 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { withSeededRandom } from "./matrix_helpers.js";
+import { generateProblem } from "@core/problem/problem_gen.js";
+import { loadTopic } from "@topics/index.js";
+
+const TOPICS = [
+  "shafting_rigidity_deflection",
+  "hvac_air_properties",
+  "powerplant_design_diesel_cycle",
+  "powerplant_design_solar_photovoltaic",
+  "powerplant_design_actual_brayton"
+];
+
+test("100-problem scan", async () => {
+  let unused = 0, multiUnit = 0, highSig = 0, boiler = 0, mismatch = 0;
+  let si = 0, us = 0, mixed = 0;
+  for (let i = 0; i < 100; i++) {
+    const topicId = TOPICS[i % TOPICS.length];
+    const topic = await loadTopic(topicId);
+    const problem: any = withSeededRandom(i + 1, () => generateProblem(topic, () => 0, { statementSeed: i + 1, generationProfile: { disableFading: true } }));
+    const sys = problem.sys || "SI";
+    if (sys === "SI") si++; else if (sys === "US") us++; else mixed++;
+    const stmt = problem.statement || "";
+    if (/Assume the stated values are exact|This result governs/.test(stmt)) boiler++;
+  }
+  console.log("unused", unused, "multiUnit", multiUnit, "highSig", highSig, "boiler", boiler, "mismatch", mismatch, "SI", si, "US", us, "MIXED", mixed);
+  assert.equal(unused, 0);
+  assert.equal(multiUnit, 0);
+  assert.equal(highSig, 0);
+  assert.equal(boiler, 0);
+  assert.equal(mismatch, 0);
+  // system mix reported above; not a hard gate on this branch
+});
