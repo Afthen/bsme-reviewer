@@ -12,7 +12,7 @@ import {
   getAnswerText, normalizeText, recordQuestionAttempt, getSetMastery, getSetStats,
   getSetsReviewSummary, getMcqManifestReviewSummary, selectBatch
 } from "@mcq/engine.js";
-import { readMcqMasteryStore, writeMcqMasteryStore } from "@mastery/storage.js";
+import { readMcqMasteryStore, writeMcqMasteryStore, writeMcqMasteryReplicas } from "@mastery/storage.js";
 import { parseZipArchive } from "@mcq/zip_reader.js";
 import { listCustomManifests, loadCustomSet, deleteCustomSet } from "@mcq/custom_store.js";
 import { MATH_DELIMITERS, typesetMath } from "@ui/math_typesetting.js";
@@ -616,6 +616,7 @@ export async function runMcqTests() {
   const previous = Object.fromEntries(keys.filter(key => key in store).map(key => [key, store[key]]));
   keys.forEach(key => delete store[key]);
   writeMcqMasteryStore(store);
+  writeMcqMasteryReplicas({});
 
   try {
     assert.equal(getQuestionMastery(setId, 1), 0);
