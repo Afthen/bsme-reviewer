@@ -5,5 +5,5 @@ export const VARS = Object.freeze({
   p1: { name: "Inlet Pressure", symbol: "p1", dimension: DIMENSIONS.PRESSURE, unit: "kPa", typical: [90, 110], domain: { min: 1, max: 10000 } },
   p2: { name: "Outlet Pressure", symbol: "p2", dimension: DIMENSIONS.PRESSURE, unit: "kPa", typical: [300, 500], domain: { min: 1, max: 10000 } },
   n: { name: "Polytropic Exponent", symbol: "n", dimension: DIMENSIONS.DIMENSIONLESS, unit: "dimless", typical: [1.2, 1.4], domain: { min: 1.01, max: 2 } },
-  eta_v: { name: "Volumetric Efficiency", symbol: "eta_v", dimension: DIMENSIONS.DIMENSIONLESS, unit: "dimless" }
+  eta_v: { name: "Volumetric Efficiency", symbol: "eta_v", dimension: DIMENSIONS.DIMENSIONLESS, unit: "dimless", domain: { min: 0, max: 1 } }
 } satisfies Readonly<Record<string, TopicVariableDefinition>>);
