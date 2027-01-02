@@ -7740,6 +7740,16 @@
         "classification": "repository-topic"
       },
       {
+        "contentId": "plant_safety_law",
+        "title": "Plant Safety Rules",
+        "primaryCourseId": "industrial-plant-engineering",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-topic"
+      },
+      {
         "contentId": "mathematics_circle_general",
         "title": "Circle General Form",
         "primaryCourseId": "advanced-mathematics-me",

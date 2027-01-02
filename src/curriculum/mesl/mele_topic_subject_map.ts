@@ -16,6 +16,7 @@ export const MELE_TOPIC_SUBJECTS: Readonly<Record<string, MeleSubjectId>> = Obje
   "hvac_pure_outside_air": "prc-power-plant-engineering",
   "keys_shaft_keys": "prc-machine-design-materials-shop-practice",
   "manufacturing_machining_parameters": "prc-machine-design-materials-shop-practice",
+  "plant_safety_law": "prc-power-plant-engineering",
   "mathematics_circle_general": "prc-mathematics-economics-basic-sciences",
   "mathematics_measurement_uncertainty": "prc-mathematics-economics-basic-sciences",
   "powerplant_design_actual_brayton": "prc-power-plant-engineering",
