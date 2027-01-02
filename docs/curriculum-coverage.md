@@ -25,8 +25,8 @@ The following inventory is derived from the canonical `catalog.contentCrosswalk`
 
 | Content inventory | Count / PRC association | Interpretation |
 |---|---:|---|
-| Generated-problem topic entries | 82 total | Canonical crosswalk entries; one topic may associate with more than one PRC group. |
-| Generated-problem topics mapped to Machine Design, Materials and Shop Practice | 41 | Topic classification only; not item-level assessment coverage. |
+| Generated-problem topic entries | 103 total | Canonical crosswalk entries; one topic may associate with more than one PRC group. |
+| Generated-problem topics mapped to Machine Design, Materials and Shop Practice | 62 | Topic classification only; not item-level assessment coverage. |
 | Generated-problem topics mapped to Mathematics, Engineering Economics and Basic Engineering Sciences | 20 | Topic classification only. |
 | Generated-problem topics mapped to Power Plant Engineering | 38 | Topic classification only. |
 | MCQ-bank entries | 67 total | Includes MELE, supplemental foundation, and external Civil Service Exam banks. |
@@ -35,6 +35,20 @@ The following inventory is derived from the canonical `catalog.contentCrosswalk`
 | MCQ-bank associations to Machine Design, Materials and Shop Practice | **0** | The catalog currently has no MCQ-bank association for the 30%-weighted Machine Design group. |
 
 The 67 MCQ-bank entries comprise 46 PIPE-CNS banks, three Control Engineering banks, eight supplemental Algebra/Advanced Algebra banks, and ten Civil Service Exam banks. Supplemental foundations and Civil Service Exam content must not be counted as MELE coverage. A bank's presence or a broad title does not establish that its questions directly assess a PRC competency.
+
+### Manufacturing and shop practice generated topic coverage
+
+Twenty-one repository topics now map the Manufacturing and Industrial Processes (MEENG425) and Shop Practice and Shop Machinery blocks to the `prc-machine-design-materials-shop-practice` group:
+
+- Welding: `welding_heat_input`, `welding_electrode`, `welding_terms`.
+- Casting: `casting_shrinkage`, `casting_solidification`, `casting_terms`.
+- Metal forming: `metal_forming_rolling`, `metal_forming_forging`, `metal_forming_extrusion`.
+- Sheet metal: `sheet_metal_bending`, `sheet_metal_blanking`, `sheet_metal_terms`.
+- Metrology: `metrology_fits`, `metrology_gauges`, `metrology_reading`.
+- Heat treatment: `heat_treatment_hardness`, `heat_treatment_carbon`, `heat_treatment_terms`.
+- Shop machinery: `shop_machinery_tools`, `shop_machinery_capacity`, `shop_machinery_terms`.
+
+These entries use typed SI relations with US projection. Empirical unit-converting formulas (weld metal mass, forging force, extrusion force, blanking force, cutting speed) carry requiredUnits; exact formulas do not. Public table values such as shrink allowance, K factor, and die clearance are cited in code comments. These entries are topic classification and knowledge-backed formulas, not item-level assessment coverage or validated learner evidence.
 
 ### Refrigeration engineering generated topic coverage
 

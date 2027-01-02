@@ -54,7 +54,7 @@ export function renderStudySecondarySurfaces(
   nav.appendChild(button("Atlas", "study-open-atlas", "atlas-open", onOpenAtlas, current === "atlas"));
   nav.appendChild(button("Mock exam", "study-open-mock-exam", "mock-exam-open", onOpenMockExam, current === "mock-exam"));
   if (onChangeTopicScope) {
-    const change = button("Change topic scope", "study-change-topic-scope", "study-launcher-change-scope", onChangeTopicScope, false);
+    const change = button("Pick topics", "study-change-topic-scope", "study-launcher-change-scope", onChangeTopicScope, false);
     if (scopeSummaryId) change.setAttribute("aria-describedby", scopeSummaryId);
     nav.appendChild(change);
   }

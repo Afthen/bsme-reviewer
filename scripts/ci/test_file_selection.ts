@@ -174,6 +174,7 @@ const PREFIX_TEST_RULES = Object.freeze([
   { prefix: "src/cas/units/", tests: ["test/unit_catalog_test.js", "test/unit_frame_coherence_test.js", "test/prefix_policy_test.js"] },
   { prefix: "src/cas/", tests: ["test/run_test.js", "test/unit_catalog_test.js"] },
   { prefix: "src/vendor/iapws-if97/", tests: ["test/steam_properties_test.js", "test/powerplant_design_topics_test.js"] },
+  { prefix: "src/topics/manufacturing/", tests: ["test/welding_test.js", "test/casting_test.js", "test/metal_forming_test.js", "test/sheet_metal_test.js", "test/metrology_test.js", "test/heat_treatment_test.js", "test/shop_machinery_test.js"] },
   { prefix: "src/", tests: ["test/run_test.js", "test/run_hygiene_test.js"] }
 ]);
 

@@ -959,7 +959,7 @@ export function renderStudySummaryView(
   back.addEventListener("click", actions.onBackToActivities);
   root.appendChild(back);
   if (actions.onChangeTopic) {
-    const changeTopic = element("button", "btn study-summary-change-topic", "Change topic scope");
+    const changeTopic = element("button", "btn study-summary-change-topic", "Adjust topic scope");
     changeTopic.type = "button";
     changeTopic.addEventListener("click", actions.onChangeTopic);
     root.appendChild(changeTopic);
