@@ -4,8 +4,6 @@ import path from "node:path";
 import { chromium } from "playwright-core";
 import { buildDemoSeed, DEMO_SCREENS, filterVisibleTapTargets, findControlProblems, formatSeeDump } from "./see_seed.js";
 import { STUDY_ACTIVITY_STORAGE_KEY } from "@core/study/study_preferences.js";
-import { SELECTED_TOPICS_KEY } from "@core/study/selection_storage.js";
-import { LESSON_SEEN_STORAGE_KEY } from "@core/study/lesson_storage.js";
 
 const ROOT = process.cwd();
 const PORT = 4173;
@@ -64,7 +62,6 @@ await context.addInitScript(() => {
 const pageErrors: string[] = [];
 const runOne = async (screen: string): Promise<void> => {
   const runSeed = { ...seed };
-  if (screen === "lessons") runSeed[LESSON_SEEN_STORAGE_KEY] = JSON.stringify({});
   const runContext = await browser.newContext({ viewport: { width: 1365, height: 900 } });
   await runContext.addInitScript(({ storage }: { storage: Record<string, string> }) => {
     for (const [key, value] of Object.entries(storage)) localStorage.setItem(key, value);

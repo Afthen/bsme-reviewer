@@ -66,6 +66,15 @@ import { beamBendingShearLesson } from "./src/topics/machine_design/stress/beam_
 import { combinedLoadingLesson } from "./src/topics/machine_design/stress/combined_loading/lesson.js";
 import { lessonTopicPending, type Lesson } from "./src/core/study/lesson_gate.js";
 import { loadLessonSeen, markLessonSeen } from "./src/core/study/lesson_storage.js";
+const lessonTopicIds = [
+  dieselCycleLesson.topicId,
+  measurementUncertaintyLesson.topicId,
+  cantileverEndLoadDeflectionLesson.topicId,
+  axialMembersLesson.topicId,
+  torsionLesson.topicId,
+  beamBendingShearLesson.topicId,
+  combinedLoadingLesson.topicId
+] as const;
 import { renderReviewLaterView } from "./src/ui/study/review_later_view.js";
 import { renderMasteryView } from "./src/ui/mastery/mastery_view.js";
 import { buildMasteryViewModel } from "./src/ui/mastery/mastery_view.js";
@@ -333,6 +342,8 @@ const curriculumExplorerController = new CurriculumExplorerController({
   },
   onOpenTopics: openCurriculumSelector,
   onPracticeTopics: startMeslKnowledgeAssessment,
+  onStudyTopic: openLesson,
+  studyTopicIds: lessonTopicIds,
   logError: error => console.error("Could not load BSME curriculum catalog:", error)
 });
 
@@ -1110,6 +1121,7 @@ function renderLessonGate({
     topicId: lesson.topicId,
     title: lesson.title,
     parts: lesson.parts,
+    ...(lesson.reading ? { reading: lesson.reading } : {}),
     onComplete: () => {
       markLessonSeen(localStorage, lesson.topicId);
       go();
@@ -1137,6 +1149,7 @@ function openLesson(topicId: string): void {
     topicId: lesson.topicId,
     title: lesson.title,
     parts: lesson.parts,
+    ...(lesson.reading ? { reading: lesson.reading } : {}),
     onComplete: () => {
       markLessonSeen(localStorage, lesson.topicId);
       renderStudyHome();
@@ -1171,15 +1184,7 @@ async function startStudySession(input: unknown = {}): Promise<unknown> {
   // Lesson soft gate: the first session on a new topic opens with the lesson.
   // Skip is always visible and records no credit. Completion marks it seen.
   const seen = loadLessonSeen(localStorage);
-  const pending = lessonTopicPending(selectedTopicIds, seen, [
-    dieselCycleLesson.topicId,
-    measurementUncertaintyLesson.topicId,
-    cantileverEndLoadDeflectionLesson.topicId,
-    axialMembersLesson.topicId,
-    torsionLesson.topicId,
-    beamBendingShearLesson.topicId,
-    combinedLoadingLesson.topicId
-  ]);
+  const pending = lessonTopicPending(selectedTopicIds, seen, lessonTopicIds);
 
   if (pending) {
     renderLessonGate({ topicId: pending, launchInput });

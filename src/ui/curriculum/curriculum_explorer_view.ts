@@ -282,6 +282,13 @@ function renderMeslCurriculumSection(model: ExplorerModel, options: CurriculumEx
         practice.addEventListener("click", () => options.onPracticeTopics?.(module.knowledgeTopicIds ?? module.candidateKnowledgeTopicIds ?? []));
         moduleBody.append(practice);
       }
+      const studyTopicId = options.onStudyTopic ? studyTopicForModule(module, options.studyTopicIds ?? []) : null;
+      if (studyTopicId) {
+        const study = el("button", "btn btn-primary curriculum-study-module", "Study");
+        study.type = "button";
+        study.addEventListener("click", () => options.onStudyTopic?.(studyTopicId));
+        moduleBody.append(study);
+      }
       const references = (module.referenceIds ?? []).flatMap(id => {
         const reference = referenceById.get(id);
         return reference ? [reference] : [];
@@ -553,6 +560,14 @@ export interface CurriculumExplorerOptions {
   onBack?: () => void;
   onOpenTopics?: () => void;
   onPracticeTopics?: (topicIds: readonly string[]) => void;
+  onStudyTopic?: (topicId: string) => void;
+  studyTopicIds?: readonly string[];
+}
+
+export function studyTopicForModule(module: CurriculumModule, studyTopicIds: readonly string[] = []): string | null {
+  const wanted = new Set(studyTopicIds);
+  const topicIds = [...(module.knowledgeTopicIds ?? []), ...(module.candidateKnowledgeTopicIds ?? [])];
+  return topicIds.find(topicId => wanted.has(topicId)) ?? null;
 }
 
 export function renderCurriculumExplorerView(root: HTMLElement, catalog: CurriculumCatalog, options: CurriculumExplorerOptions = {}): ExplorerModel {
