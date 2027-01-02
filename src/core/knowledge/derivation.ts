@@ -284,7 +284,7 @@ export function buildAlignedDerivationWithAnalysis(
       const currU = unitOfKey(key);
       const cKey = resolveCanonicalKey(key, workingVarsDb);
       const meta: VariableMetadata = workingVarsDb[cKey] || workingVarsDb[key] || EMPTY_META;
-      if (!currU || !targetU || currU === targetU || alignedTokens.has(key)) return;
+      if (!currU || !targetU || alignedTokens.has(key)) return;
 
       const currBag = getUnitAtomBag(currU, meta.dimension || null);
       const targetBag = getUnitAtomBag(targetU, meta.dimension || null);

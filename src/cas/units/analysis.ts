@@ -316,7 +316,7 @@ export function solveUnitAlgebra(
       const targetBag = getUnitAtomBag(targetUnit, targetDimension);
       const hasTargetOffset = (reqBag.offset !== 0 || targetBag.offset !== 0);
 
-      if (reqBag.scale && targetBag.scale && !hasTargetOffset) {
+      if (reqBag.scale && targetBag.scale) {
         numericConversionFactor = reqBag.scale / targetBag.scale;
         if (Math.abs(numericConversionFactor - 1) > 1e-12) {
           const ratio = numericConversionFactor;
