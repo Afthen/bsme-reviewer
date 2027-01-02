@@ -296,9 +296,11 @@ export async function buildAtomicMatrixWorkItems(topicIds) {
       }
     }
 
-    for (const mode of ["SI", "US", "MIXED"]) {
-      for (const seed of GEN_SEEDS) {
-        workItems.push({ topicId: topic.id, layer: "generator", mode, seed });
+    if (topic.solverRelations.length > 0) {
+      for (const mode of ["SI", "US", "MIXED"]) {
+        for (const seed of GEN_SEEDS) {
+          workItems.push({ topicId: topic.id, layer: "generator", mode, seed });
+        }
       }
     }
   }
