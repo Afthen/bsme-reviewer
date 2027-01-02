@@ -1,0 +1,249 @@
+diff --git a/src/topics/powerplant_design/refrigeration_cooling_load/ice/relations.ts b/src/topics/powerplant_design/refrigeration_cooling_load/ice/relations.ts
+new file mode 100644
+index 0000000..eb2d9bf
+--- /dev/null
++++ b/src/topics/powerplant_design/refrigeration_cooling_load/ice/relations.ts
+@@ -0,0 +1,18 @@
++import { defineRelation, systemUnitVariants } from "@core/knowledge/relation_builder.js";
++
++export const RELS = Object.freeze([
++  defineRelation({
++    id: "eq_refrig_ice_latent",
++    name: "Ice Plant Latent Load",
++    canonicalTex: "Q=\\frac{m h_{fg}}{t}",
++    formula: "Q = (m * h_fg) / t",
++    ...systemUnitVariants("Q = (m * h_fg) / t", {"m": "kg", "h_fg": "kJ/kg", "t": "s", "Q": "kW"}, {"m": "lb_m", "h_fg": "Btu/lb_m", "t": "s", "Q": "Btu/s"})
++  }),
++  defineRelation({
++    id: "eq_refrig_ice_tonnage",
++    name: "Ice Plant Tonnage",
++    canonicalTex: "TR=\\frac{Q}{Q_{ton}}",
++    formula: "TR = Q / Q_ton",
++    ...systemUnitVariants("TR = Q / Q_ton", {"Q": "kW", "Q_ton": "kW", "TR": "dimless"}, {"Q": "Btu/s", "Q_ton": "Btu/s", "TR": "dimless"})
++  }),
++]);
+diff --git a/src/topics/powerplant_design/refrigeration_cooling_load/ice/schema.ts b/src/topics/powerplant_design/refrigeration_cooling_load/ice/schema.ts
+new file mode 100644
+index 0000000..4b17c0d
+--- /dev/null
++++ b/src/topics/powerplant_design/refrigeration_cooling_load/ice/schema.ts
+@@ -0,0 +1,11 @@
++import { DIMENSIONS } from "@core/physics/dimensions.js";
++import type { TopicVariableDefinition } from "@contracts/engineering.js";
++
++export const VARS = Object.freeze({
++  m: { name: "Ice Mass Produced", symbol: "m", dimension: DIMENSIONS.MASS, unit: "kg", domain: { min: 0, minInclusive: false } },
++  h_fg: { name: "Latent Heat of Fusion of Water", symbol: "h_{fg}", dimension: DIMENSIONS.SPECIFIC_ENERGY, unit: "kJ/kg", domain: { min: 0, minInclusive: false } },
++  t: { name: "Operating Time", symbol: "t", dimension: DIMENSIONS.TIME, unit: "s", domain: { min: 0, minInclusive: false } },
++  Q: { name: "Ice Plant Cooling Capacity", symbol: "Q", dimension: DIMENSIONS.POWER, unit: "kW", domain: { min: 0, minInclusive: false } },
++  Q_ton: { name: "One Refrigeration Ton", symbol: "Q_{ton}", dimension: DIMENSIONS.POWER, unit: "kW", isConstant: true },
++  TR: { name: "Ice Plant Capacity in Refrigeration Tons", symbol: "TR", dimension: DIMENSIONS.DIMENSIONLESS, unit: "dimless", domain: { min: 0, minInclusive: false } },
++} satisfies Readonly<Record<string, TopicVariableDefinition>>);
+diff --git a/src/topics/powerplant_design/refrigeration_cooling_load/ice/system.ts b/src/topics/powerplant_design/refrigeration_cooling_load/ice/system.ts
+new file mode 100644
+index 0000000..6e0e905
+--- /dev/null
++++ b/src/topics/powerplant_design/refrigeration_cooling_load/ice/system.ts
+@@ -0,0 +1,20 @@
++import { VARS } from "./schema.js";
++import { projectTopicSystem } from "@core/knowledge/topic_system_projection.js";
++import type { ProjectedTopicSystem, TopicSystem } from "@core/knowledge/topic_system_projection.js";
++
++const US_UNITS = Object.freeze({
++  m: "lb_m",
++  h_fg: "Btu/lb_m",
++  Q: "Btu/s",
++  Q_ton: "Btu/s",
++});
++
++export function createSystem({ sys = "SI" }: { readonly sys?: TopicSystem; readonly rng?: () => number } = {}): ProjectedTopicSystem {
++  const m = 5000;
++  const h_fg = 334;
++  const t = 86400;
++  const Q = (5000 * 334) / 86400;
++  const Q_ton = 3.517;
++  const TR = ((5000 * 334) / 86400) / 3.517;
++  return projectTopicSystem(VARS, { m, h_fg, t, Q, Q_ton, TR }, sys, US_UNITS);
++}
+diff --git a/src/topics/powerplant_design/refrigeration_cooling_load/storage/index.ts b/src/topics/powerplant_design/refrigeration_cooling_load/storage/index.ts
+new file mode 100644
+index 0000000..3c924ce
+--- /dev/null
++++ b/src/topics/powerplant_design/refrigeration_cooling_load/storage/index.ts
+@@ -0,0 +1,19 @@
++import { VARS } from "./schema.js";
++import { RELS } from "./relations.js";
++import { createSystem } from "./system.js";
++
++// 12 h = 43,200 s; 1 ton = 3.517 kW (briefs/data-1312-refrigeration.md).
++export const topic = Object.freeze({
++  id: "refrigeration_cooling_load_storage",
++  title: "Cold Storage Product Load",
++  subject: "Powerplant Design",
++  category: "Refrigeration Engineering",
++  categoryPath: Object.freeze(["Refrigeration Engineering", "Cooling Load"]),
++  noun: "cold-storage product cooling load",
++  modelClassification: "synthetic-teaching-model",
++  empiricalValidation: false,
++  modelAssumptions: Object.freeze(["Product specific heat is constant over the stated cooling range.", "The load is spread evenly over the storage time."]),
++  varsDb: VARS,
++  equations: RELS,
++  createSystem
++});
+diff --git a/src/topics/powerplant_design/refrigeration_cooling_load/storage/relations.ts b/src/topics/powerplant_design/refrigeration_cooling_load/storage/relations.ts
+new file mode 100644
+index 0000000..4cf7acf
+--- /dev/null
++++ b/src/topics/powerplant_design/refrigeration_cooling_load/storage/relations.ts
+@@ -0,0 +1,18 @@
++import { defineRelation, systemUnitVariants } from "@core/knowledge/relation_builder.js";
++
++export const RELS = Object.freeze([
++  defineRelation({
++    id: "eq_refrig_storage_load",
++    name: "Cold Storage Product Load",
++    canonicalTex: "Q=\\frac{m c_p \\Delta T}{t}",
++    formula: "Q = (m * cp * dT) / t",
++    ...systemUnitVariants("Q = (m * cp * dT) / t", {"m": "kg", "cp": "kJ/kg-\u0394K", "dT": "\u0394K", "t": "s", "Q": "kW"}, {"m": "lb_m", "cp": "Btu/(lb_m*\u0394\u00b0F)", "dT": "\u0394\u00b0F", "t": "s", "Q": "Btu/s"})
++  }),
++  defineRelation({
++    id: "eq_refrig_storage_tonnage",
++    name: "Cold Storage Load Tonnage",
++    canonicalTex: "TR=\\frac{Q}{Q_{ton}}",
++    formula: "TR = Q / Q_ton",
++    ...systemUnitVariants("TR = Q / Q_ton", {"Q": "kW", "Q_ton": "kW", "TR": "dimless"}, {"Q": "Btu/s", "Q_ton": "Btu/s", "TR": "dimless"})
++  }),
++]);
+diff --git a/src/topics/powerplant_design/refrigeration_cooling_load/storage/schema.ts b/src/topics/powerplant_design/refrigeration_cooling_load/storage/schema.ts
+new file mode 100644
+index 0000000..5b5469d
+--- /dev/null
++++ b/src/topics/powerplant_design/refrigeration_cooling_load/storage/schema.ts
+@@ -0,0 +1,12 @@
++import { DIMENSIONS } from "@core/physics/dimensions.js";
++import type { TopicVariableDefinition } from "@contracts/engineering.js";
++
++export const VARS = Object.freeze({
++  m: { name: "Product Mass", symbol: "m", dimension: DIMENSIONS.MASS, unit: "kg", domain: { min: 0, minInclusive: false } },
++  cp: { name: "Product Specific Heat Capacity", symbol: "c_p", dimension: DIMENSIONS.SPECIFIC_HEAT_CAPACITY, unit: "kJ/kg-\u0394K", domain: { min: 0, minInclusive: false } },
++  dT: { name: "Product Temperature Drop", symbol: "\\Delta T", dimension: DIMENSIONS.TEMPERATURE, unit: "\u0394K", domain: { min: 0, minInclusive: false } },
++  t: { name: "Cooling Time", symbol: "t", dimension: DIMENSIONS.TIME, unit: "s", domain: { min: 0, minInclusive: false } },
++  Q: { name: "Cooling Load", symbol: "Q", dimension: DIMENSIONS.POWER, unit: "kW", domain: { min: 0, minInclusive: false } },
++  Q_ton: { name: "One Refrigeration Ton", symbol: "Q_{ton}", dimension: DIMENSIONS.POWER, unit: "kW", isConstant: true },
++  TR: { name: "Cooling Load in Refrigeration Tons", symbol: "TR", dimension: DIMENSIONS.DIMENSIONLESS, unit: "dimless", domain: { min: 0, minInclusive: false } },
++} satisfies Readonly<Record<string, TopicVariableDefinition>>);
+diff --git a/src/topics/powerplant_design/refrigeration_cooling_load/storage/system.ts b/src/topics/powerplant_design/refrigeration_cooling_load/storage/system.ts
+new file mode 100644
+index 0000000..a2e0cc3
+--- /dev/null
++++ b/src/topics/powerplant_design/refrigeration_cooling_load/storage/system.ts
+@@ -0,0 +1,22 @@
++import { VARS } from "./schema.js";
++import { projectTopicSystem } from "@core/knowledge/topic_system_projection.js";
++import type { ProjectedTopicSystem, TopicSystem } from "@core/knowledge/topic_system_projection.js";
++
++const US_UNITS = Object.freeze({
++  m: "lb_m",
++  cp: "Btu/(lb_m*\u0394\u00b0F)",
++  dT: "\u0394\u00b0F",
++  Q: "Btu/s",
++  Q_ton: "Btu/s",
++});
++
++export function createSystem({ sys = "SI" }: { readonly sys?: TopicSystem; readonly rng?: () => number } = {}): ProjectedTopicSystem {
++  const m = 1000;
++  const cp = 3.5;
++  const dT = 30;
++  const t = 43200;
++  const Q = (1000 * 3.5 * 30) / 43200;
++  const Q_ton = 3.517;
++  const TR = ((1000 * 3.5 * 30) / 43200) / 3.517;
++  return projectTopicSystem(VARS, { m, cp, dT, t, Q, Q_ton, TR }, sys, US_UNITS);
++}
+diff --git a/src/topics/powerplant_design/refrigeration_cycles/actual/index.ts b/src/topics/powerplant_design/refrigeration_cycles/actual/index.ts
+new file mode 100644
+index 0000000..bd7c046
+--- /dev/null
++++ b/src/topics/powerplant_design/refrigeration_cycles/actual/index.ts
+@@ -0,0 +1,18 @@
++import { VARS } from "./schema.js";
++import { RELS } from "./relations.js";
++import { createSystem } from "./system.js";
++
++export const topic = Object.freeze({
++  id: "refrigeration_cycles_actual",
++  title: "Actual Cycle Losses",
++  subject: "Powerplant Design",
++  category: "Refrigeration Engineering",
++  categoryPath: Object.freeze(["Refrigeration Engineering", "Cycles"]),
++  noun: "actual vapour compression refrigeration cycle",
++  modelClassification: "synthetic-teaching-model",
++  empiricalValidation: false,
++  modelAssumptions: Object.freeze(["Compressor isentropic efficiency scales the ideal COP and work.", "Line pressure drops and other losses are grouped into the compressor efficiency at this level."]),
++  varsDb: VARS,
++  equations: RELS,
++  createSystem
++});
+diff --git a/src/topics/powerplant_design/refrigeration_cycles/actual/relations.ts b/src/topics/powerplant_design/refrigeration_cycles/actual/relations.ts
+new file mode 100644
+index 0000000..66ced5e
+--- /dev/null
++++ b/src/topics/powerplant_design/refrigeration_cycles/actual/relations.ts
+@@ -0,0 +1,18 @@
++import { defineRelation, systemUnitVariants } from "@core/knowledge/relation_builder.js";
++
++export const RELS = Object.freeze([
++  defineRelation({
++    id: "eq_refrig_actual_cop",
++    name: "Actual Cycle COP",
++    canonicalTex: "COP_{actual}=COP_{ideal}\\eta_c",
++    formula: "COP_actual = COP_ideal * eta_c",
++    ...systemUnitVariants("COP_actual = COP_ideal * eta_c", {"COP_ideal": "dimless", "eta_c": "dimless", "COP_actual": "dimless"}, {"COP_ideal": "dimless", "eta_c": "dimless", "COP_actual": "dimless"})
++  }),
++  defineRelation({
++    id: "eq_refrig_actual_work",
++    name: "Actual Compressor Work",
++    canonicalTex: "W_{actual}=\\frac{W_{ideal}}{\\eta_c}",
++    formula: "W_actual = W_ideal / eta_c",
++    ...systemUnitVariants("W_actual = W_ideal / eta_c", {"eta_c": "dimless", "W_ideal": "kW", "W_actual": "kW"}, {"eta_c": "dimless", "W_ideal": "Btu/s", "W_actual": "Btu/s"})
++  }),
++]);
+diff --git a/src/topics/powerplant_design/refrigeration_cycles/actual/schema.ts b/src/topics/powerplant_design/refrigeration_cycles/actual/schema.ts
+new file mode 100644
+index 0000000..fc4dfd8
+--- /dev/null
++++ b/src/topics/powerplant_design/refrigeration_cycles/actual/schema.ts
+@@ -0,0 +1,10 @@
++import { DIMENSIONS } from "@core/physics/dimensions.js";
++import type { TopicVariableDefinition } from "@contracts/engineering.js";
++
++export const VARS = Object.freeze({
++  COP_ideal: { name: "Ideal Refrigeration COP", symbol: "COP_{ideal}", dimension: DIMENSIONS.DIMENSIONLESS, unit: "dimless", domain: { min: 0, minInclusive: false } },
++  eta_c: { name: "Compressor Isentropic Efficiency", symbol: "\\eta_c", dimension: DIMENSIONS.DIMENSIONLESS, unit: "dimless", domain: { min: 0.05, max: 1 } },
++  COP_actual: { name: "Actual Refrigeration COP", symbol: "COP_{actual}", dimension: DIMENSIONS.DIMENSIONLESS, unit: "dimless", domain: { min: 0, minInclusive: false } },
++  W_ideal: { name: "Ideal Compressor Work Input", symbol: "W_{ideal}", dimension: DIMENSIONS.POWER, unit: "kW", domain: { min: 0, minInclusive: false } },
++  W_actual: { name: "Actual Compressor Work Input", symbol: "W_{actual}", dimension: DIMENSIONS.POWER, unit: "kW", domain: { min: 0, minInclusive: false } },
++} satisfies Readonly<Record<string, TopicVariableDefinition>>);
+diff --git a/src/topics/powerplant_design/refrigeration_cycles/actual/system.ts b/src/topics/powerplant_design/refrigeration_cycles/actual/system.ts
+new file mode 100644
+index 0000000..7cd9bfd
+--- /dev/null
++++ b/src/topics/powerplant_design/refrigeration_cycles/actual/system.ts
+@@ -0,0 +1,17 @@
++import { VARS } from "./schema.js";
++import { projectTopicSystem } from "@core/knowledge/topic_system_projection.js";
++import type { ProjectedTopicSystem, TopicSystem } from "@core/knowledge/topic_system_projection.js";
++
++const US_UNITS = Object.freeze({
++  W_ideal: "Btu/s",
++  W_actual: "Btu/s",
++});
++
++export function createSystem({ sys = "SI" }: { readonly sys?: TopicSystem; readonly rng?: () => number } = {}): ProjectedTopicSystem {
++  const COP_ideal = 4.8;
++  const eta_c = 0.8;
++  const COP_actual = 3.84;
++  const W_ideal = 8.0;
++  const W_actual = 10.0;
++  return projectTopicSystem(VARS, { COP_ideal, eta_c, COP_actual, W_ideal, W_actual }, sys, US_UNITS);
++}
