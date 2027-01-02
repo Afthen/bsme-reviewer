@@ -476,12 +476,69 @@ function evalLatexNode(tex, inTrigArg = false) {
   return out;
 }
 
+
+function readBalanced(s, start) {
+  // s[start] === '{'
+  let depth = 0;
+  let i = start;
+  while (i < s.length) {
+    if (s[i] === '{') depth++;
+    else if (s[i] === '}') { depth--; if (depth === 0) return i; }
+    i++;
+  }
+  return -1;
+}
+function convertLatexFractions(s) {
+  let out = '';
+  let i = 0;
+  while (i < s.length) {
+    const m = s.slice(i).match(/^\\(c?frac|tfrac)\{/);
+    if (m) {
+      const cmdLen = m[0].length - 1; // includes {
+      const numStart = i + m[0].length - 1;
+      const numEnd = readBalanced(s, numStart);
+      if (numEnd === -1) { out += s[i]; i++; continue; }
+      const num = s.slice(numStart + 1, numEnd);
+      let j = numEnd + 1;
+      while (j < s.length && s[j] === ' ') j++;
+      if (s[j] !== '{') { out += s[i]; i++; continue; }
+      const denStart = j;
+      const denEnd = readBalanced(s, denStart);
+      if (denEnd === -1) { out += s[i]; i++; continue; }
+      const den = s.slice(denStart + 1, denEnd);
+      out += '(' + convertLatexFractions(num) + ')/(' + convertLatexFractions(den) + ')';
+      i = denEnd + 1;
+    } else {
+      out += s[i];
+      i++;
+    }
+  }
+  return out;
+}
+function stripLatexCancel(s) {
+  let out = '';
+  let i = 0;
+  while (i < s.length) {
+    if (s.startsWith('\\cancel{', i)) {
+      const start = i + 8; // after \cancel{
+      // find matching brace (i points at \cancel, +8 = {)
+      // Actually \cancel{ is 8 chars: \ c a n c e l {
+      const braceIdx = s.indexOf('{', i);
+      const end = readBalanced(s, braceIdx);
+      if (end === -1) { out += s[i]; i++; continue; }
+      // replace with 1 (value 1)
+      out += '1';
+      i = end + 1;
+    } else {
+      out += s[i];
+      i++;
+    }
+  }
+  return out;
+}
+
 export function evalLatexMathToNumber(tex, inTrigArg = false) {
-  // Strip unit tokens (value 1) and thinspace so compound units like A*Omega cancel numerically.
-  let cleaned = (tex || "").replace(/\\[,; ]/g, " ").replace(/\\text\{[^}]*\}/g, " ").replace(/\\Omega/g, " ").replace(/\s+/g, " ").trim();
-  // Insert implicit multiplication between a number and a following open paren.
-  cleaned = cleaned.replace(/(\d)(\s*\()/g, "$1 * $2");
-  const res = evalLatexNode(cleaned, inTrigArg);
+  const res = evalLatexNode(tex, inTrigArg);
   return Number.isFinite(res.val) ? res.val : NaN;
 }
 
