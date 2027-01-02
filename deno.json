@@ -62,7 +62,7 @@
     "test:governance": "deno test -A --no-check --preload ./scripts/ci/deno_require_alias.ts test/branch_lifecycle_report_test.ts test/audit_workflow_coalescing_test.ts test/github_api_budget_test.ts test/github_task_snapshot_test.ts test/issue_pr_bijection_test.ts",
     "bench:mastery-history": "deno run -A scripts/benchmarks/benchmark_mastery_history.ts",
     "verify:registry": "deno run -A scripts/build/gen_registry.ts --check",
-    "verify:generated": "deno run -A scripts/build/verify_generated_output_freshness.cts",
+    "verify:generated": "deno run -A scripts/build/verify_generated_output_freshness.cjs",
     "audit:rest": "deno run -A scripts/ci/verify_read_only_audit.ts --rest-only",
     "build": "deno task build:types && deno task gen:registry && deno task build:manifest",
     "build:manifest": "deno run -A scripts/build/write_build_manifest.ts",
