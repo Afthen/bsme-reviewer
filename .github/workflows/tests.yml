@@ -289,15 +289,16 @@ jobs:
         uses: denoland/setup-deno@v2
         with:
           deno-version: v2.9.5
+      - name: Build generated JavaScript from TypeScript
+        run: deno task build
       - name: Prepare tmp directory
         run: mkdir -p tmp
       - name: Run derivation matrix shard
         env:
-          BSME_TEST_FILES: test/derivation_matrix_test.js
           MATRIX_SHARD_INDEX: ${{ matrix.shard }}
           MATRIX_SHARD_TOTAL: ${{ strategy.job-total }}
           BSME_TEST_TIMINGS: "1"
-        run: deno task test
+        run: node --import ./scripts/ci/alias_loader.mjs --test test/derivation_matrix_test.js
       - name: Upload matrix test log on failure
         if: failure()
         uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
