@@ -75,7 +75,7 @@ jobs:
 
       - name: Download and verify pinned TLC tool
         env:
-          TLA_TOOLS_SHA256: 660e7b331afbf57249801377f8352d12d953c838bf94e1dedd6b4c42bc6766c8
+          TLA_TOOLS_SHA256: 31fe0a81bb10c68f42b1a3fbfb9b3134122e866bfe6191869291b4d41a55191c
         run: |
           set -euo pipefail
           curl --fail --location --silent --show-error \

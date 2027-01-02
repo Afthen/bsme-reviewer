@@ -83,19 +83,23 @@ export async function deflateString(
   const total = data.length;
   const cs = new CompressionStream("deflate");
   const writer = cs.writable.getWriter();
+  const reader = cs.readable.getReader();
+  const outputPromise = (async () => {
+    const chunks: Uint8Array[] = [];
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (value) chunks.push(value);
+    }
+    return chunks;
+  })();
   const chunkSize = 16384;
   for (let i = 0; i < data.length; i += chunkSize) {
     await writer.write(data.subarray(i, i + chunkSize) as unknown as BufferSource);
     onProgress?.(Math.min(i + chunkSize, total), total);
   }
   await writer.close();
-  const reader = cs.readable.getReader();
-  const chunks: Uint8Array[] = [];
-  while (true) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    if (value) chunks.push(value);
-  }
+  const chunks = await outputPromise;
   const outTotal = chunks.reduce((n, c) => n + c.length, 0);
   const out = new Uint8Array(outTotal);
   let off = 0;
@@ -108,15 +112,19 @@ export async function inflateString(b64: string): Promise<string> {
   const bytes = fromBase64(b64);
   const ds = new DecompressionStream("deflate");
   const writer = ds.writable.getWriter();
-  writer.write(bytes as unknown as BufferSource);
-  writer.close();
   const reader = ds.readable.getReader();
-  const chunks: Uint8Array[] = [];
-  while (true) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    if (value) chunks.push(value);
-  }
+  const outputPromise = (async () => {
+    const chunks: Uint8Array[] = [];
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (value) chunks.push(value);
+    }
+    return chunks;
+  })();
+  await writer.write(bytes as unknown as BufferSource);
+  await writer.close();
+  const chunks = await outputPromise;
   const total = chunks.reduce((n, c) => n + c.length, 0);
   const out = new Uint8Array(total);
   let off = 0;
