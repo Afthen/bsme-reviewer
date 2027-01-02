@@ -16,7 +16,11 @@
     "@contracts/": "./types/"
   },
   "compilerOptions": {
-    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "lib": [
+      "ES2022",
+      "DOM",
+      "DOM.Iterable"
+    ],
     "module": "ESNext",
     "moduleResolution": "Bundler",
     "strict": true,
@@ -70,9 +74,14 @@
     "check:committed-generated": "deno run -A scripts/ci/check_committed_generated_output.ts",
     "check:folder-direction": "deno run -A scripts/ci/check_folder_direction.ts",
     "check:ast-engine": "deno run -A scripts/ci/check_ast_engine.ts",
-    "verify:agent-rules": "deno task check:no-handwritten-js && deno task check:committed-generated && deno task check:folder-direction && deno task check:ast-engine && deno task verify:imports && deno task typecheck:node",
+    "verify:agent-rules": "deno task check:no-handwritten-js && deno task check:committed-generated && deno task check:committed-generated-matches-ts && deno task check:folder-direction && deno task check:no-stray-gitlinks && deno task check:no-bak-files && deno task check:ast-engine && deno task verify:imports && deno task typecheck:node",
     "test:changed": "deno task build && deno run -A scripts/ci/run_changed_tests.ts",
     "see": "deno task build && deno run -A scripts/see.ts",
-    "preflight": "deno run -A scripts/ci/preflight.ts"
+    "preflight": "deno run -A scripts/ci/preflight.ts",
+    "problem": "deno run -A scripts/problem.ts",
+    "check:worktrees": "deno run -A scripts/ci/check_worktrees.ts",
+    "check:committed-generated-matches-ts": "deno run -A scripts/ci/check_committed_generated_matches_ts.ts",
+    "check:no-stray-gitlinks": "deno run -A scripts/ci/check_no_stray_gitlinks.ts",
+    "check:no-bak-files": "deno run -A scripts/ci/check_no_bak_files.ts"
   }
 }
