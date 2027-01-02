@@ -156,6 +156,11 @@ Machine-enforced (see `npm run verify:agent-rules`): no hand-written JS outside 
 - Push once: put the `origin/main` merge and every fix in a single push (a split push let auto-merge fire at the intermediate commit).
 - When you open an issue for a PR, open the PR in the same turn; the bijection check fails while an issue has no owning PR (parked/queued issues carrying a `parked` or `queue` label are the only exception).
 
+## Writing and reporting rules
+
+- Write in plain English for agent replies, issue and PR text, and docs: short sentences, active voice, one idea per sentence, common words. Source: ASD-STE100 simplified technical English rules, without the approved-word dictionary.
+- Report facts and command output. No praise of your own work and no padding. Say plainly what you did not do. Enforced by `.agents/skills/no-prose/SKILL.md` and review.
+
 ## Path aliases
 
 Use these stable aliases instead of deep relative imports. Leave imports inside the same folder relative.
