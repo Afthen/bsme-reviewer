@@ -15,4 +15,4 @@ export const RELS = Object.freeze([
     formula: "COP_HP = T_H / (T_H - T_L)",
     ...systemUnitVariants("COP_HP = T_H / (T_H - T_L)", {"T_L": "K", "T_H": "K", "COP_HP": "dimless"}, {"T_L": "\u00b0R", "T_H": "\u00b0R", "COP_HP": "dimless"})
   }),
- ]);
+]);
