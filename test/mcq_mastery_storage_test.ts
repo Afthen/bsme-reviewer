@@ -174,10 +174,38 @@ test("mastery import explicitly persists merged MCQ replicas and projection", ()
   assert.deepEqual(readMcqMasteryStore(), flattenMcqReplicas(readMcqMasteryReplicas()));
 });
 
+test("mastery import merges new MCQ records into an already-present device shard", () => {
+  reset();
+  loadMastery();
+  appendMcqMasteryAttempt("bank", "q1", true);
+  const deviceId = storageValues.get("me_mastery_device_v5");
+  const payload = JSON.parse(exportMasteryJSON());
+  const localShard = readMcqMasteryReplicas()[deviceId];
+  const nextRevision = localShard.revision + 1;
+  payload.mcqReplicas[deviceId] = {
+    revision: nextRevision,
+    questions: {
+      "bank::q2": {
+        seenBase: 1,
+        events: [
+          makeEvent(`${deviceId}:${nextRevision}`, deviceId, nextRevision, {}, false, 50)
+        ]
+      }
+    }
+  };
+
+  const result = importMasteryJSON(JSON.stringify(payload));
+  assert.equal(result.success, true);
+  const mergedShard = readMcqMasteryReplicas()[deviceId];
+  assert.deepEqual(Object.keys(mergedShard.questions).sort(), ["bank::q1", "bank::q2"]);
+  assert.equal(mergedShard.revision, nextRevision);
+  assert.deepEqual(readMcqMasteryStore(), flattenMcqReplicas(readMcqMasteryReplicas()));
+});
+
 test("synthetic mastery history benchmark reports growth while preserving projection semantics", () => {
   const result = spawnSync(
-    "deno",
-    ["run", "-A", "scripts/benchmarks/benchmark_mastery_history.ts"],
+    process.execPath,
+    ["--import", "./scripts/ci/alias_loader.mjs", "scripts/benchmarks/benchmark_mastery_history.js"],
     {
       encoding: "utf8",
       env: {

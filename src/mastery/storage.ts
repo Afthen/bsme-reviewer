@@ -62,17 +62,8 @@ export const STORAGE_KEY_LEGACY_MASTERY_MIGRATION = "me_mastery_legacy_v4_migrat
 
 const memFallback = new Map<string, string>();
 
-let storageOverride: StorageLike | null = null;
-
-export function setStorageOverride(value: StorageLike | null): void {
-  storageOverride = value;
-}
-
 function getStorage(): StorageLike {
-  const globalOverride = (globalThis as { __storageOverride?: StorageLike }).__storageOverride;
-  if (globalOverride) return globalOverride;
-  if (storageOverride) return storageOverride;
-  if (typeof globalThis.localStorage !== "undefined") return globalThis.localStorage;
+  if (typeof localStorage !== "undefined") return localStorage;
   return {
     getItem: (key: string) => memFallback.get(key) ?? null,
     setItem: (key: string, value: string) => { memFallback.set(key, String(value)); },

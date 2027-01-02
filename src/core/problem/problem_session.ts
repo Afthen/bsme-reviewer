@@ -60,7 +60,7 @@ export function createProblemMeasurementEventId(problem: ProblemMeasurementTarge
 function resolveStorage(storage: ProblemStorageLike | null | undefined): ProblemStorageLike | null {
     if (storage) return storage;
     try {
-        return typeof globalThis.localStorage === "undefined" ? null : globalThis.localStorage;
+        return typeof localStorage === "undefined" ? null : localStorage;
     } catch {
         return null;
     }
