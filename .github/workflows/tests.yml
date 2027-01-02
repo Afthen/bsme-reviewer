@@ -41,8 +41,12 @@ jobs:
           cache: npm
       - name: Install locked dependencies
         run: npm ci
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.9.5
       - name: Build generated JavaScript from TypeScript
-        run: npm run build
+        run: deno task build
       - name: Determine relevant tests
         id: targets
         env:
@@ -222,6 +226,10 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.9.5
       - name: Prepare tmp directory
         if: steps.targets.outputs.files != ''
         run: mkdir -p tmp
@@ -233,7 +241,7 @@ jobs:
           # LPT places the lightest work in shard 15.
           MATRIX_SHARD_INDEX: "15"
           MATRIX_SHARD_TOTAL: "16"
-        run: npm run test:targeted
+        run: deno task test:targeted
       - name: No relevant tests
         if: steps.targets.outputs.files == ''
         run: echo "No code or test files changed; targeted test run is not required."
@@ -277,6 +285,10 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.9.5
       - name: Prepare tmp directory
         run: mkdir -p tmp
       - name: Run derivation matrix shard
@@ -285,7 +297,7 @@ jobs:
           MATRIX_SHARD_INDEX: ${{ matrix.shard }}
           MATRIX_SHARD_TOTAL: ${{ strategy.job-total }}
           BSME_TEST_TIMINGS: "1"
-        run: npm test
+        run: deno task test
       - name: Upload matrix test log on failure
         if: failure()
         uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
@@ -338,14 +350,18 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.9.5
       - name: Build generated JavaScript from TypeScript
-        run: npm run build
+        run: deno task build
       - name: Prepare tmp directory
         run: mkdir -p tmp
       - name: Run full audit excluding the separately sharded matrix
         env:
           BSME_TEST_TIMINGS: "1"
-        run: npm run audit:rest
+        run: deno task audit:rest
       - name: Upload remaining test log on failure
         if: failure()
         uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
@@ -389,12 +405,16 @@ jobs:
           cache: npm
       - name: Install locked dependencies
         run: npm ci
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.9.5
       - name: Build deterministic browser runtimes from canonical TypeScript
-        run: npm run build
+        run: deno task build
       - name: Enforce strict TypeScript contracts
-        run: npm run verify:types
+        run: deno task verify:types
       - name: Enforce machine-checked agent rules
-        run: npm run verify:agent-rules
+        run: deno task verify:agent-rules
 
   pr-size:
     if: github.event_name == 'pull_request'
@@ -412,8 +432,12 @@ jobs:
           cache: npm
       - name: Install locked dependencies
         run: npm ci
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.9.5
       - name: Build generated JavaScript from TypeScript
-        run: npm run build
+        run: deno task build
       - name: Write PR body to file
         env:
           GITHUB_EVENT_PATH: ${{ github.event_path }}
