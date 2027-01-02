@@ -1,46 +1,46 @@
 {
   "schemaVersion": 2,
   "counts": {
-    "applicationJavaScript": 632,
+    "applicationJavaScript": 52,
     "typescriptFiles": 643,
     "runtimeTypeScriptImplementations": 578,
     "typeOnlySourceModules": 0,
     "declarationFiles": 65,
-    "pairedJavaScript": 578,
+    "pairedJavaScript": -2,
     "legacyUnpairedJavaScript": 0,
     "vendoredJavaScript": 52,
     "generatedManifestOutputs": 2,
-    "rootJavaScriptSources": 1,
+    "rootJavaScriptSources": 0,
     "rootTypeScriptSources": 1,
     "githubScriptJavaScriptSources": 1,
     "githubScriptTypeScriptSources": 0,
-    "scriptJavaScriptSources": 103,
+    "scriptJavaScriptSources": 2,
     "scriptTypeScriptSources": 101,
     "bombadilJavaScriptSources": 0,
     "bombadilTypeScriptSources": 1,
-    "testJavaScriptSources": 222,
-    "testTypeScriptSources": 277,
+    "testJavaScriptSources": 0,
+    "testTypeScriptSources": 278,
     "typeSupportTypeScriptSources": 2,
-    "outsideSrcJavaScriptSources": 327,
-    "outsideSrcTypeScriptSources": 382,
-    "wholeRepositoryJavaScriptSources": 959,
-    "wholeRepositoryTypeScriptSources": 1025,
-    "firstPartyJavaScriptSources": 905,
+    "outsideSrcJavaScriptSources": 3,
+    "outsideSrcTypeScriptSources": 383,
+    "wholeRepositoryJavaScriptSources": 55,
+    "wholeRepositoryTypeScriptSources": 1026,
+    "firstPartyJavaScriptSources": 1,
     "firstPartyUnpairedJavaScriptSources": 3,
     "outsideSrcJavaScriptByExtension": {
-      ".js": 306,
-      ".cjs": 13,
-      ".mjs": 8
+      ".js": 0,
+      ".cjs": 0,
+      ".mjs": 3
     },
     "wholeRepositoryJavaScriptByExtension": {
-      ".js": 938,
-      ".cjs": 13,
-      ".mjs": 8
+      ".js": 52,
+      ".cjs": 0,
+      ".mjs": 3
     },
     "scriptJavaScriptByExtension": {
-      ".js": 83,
-      ".cjs": 13,
-      ".mjs": 7
+      ".js": 0,
+      ".cjs": 0,
+      ".mjs": 2
     }
   },
   "excluded": {
@@ -429,6 +429,7 @@
     "test/typescript_migration_inventory_test.ts",
     "test/unit_catalog_test.ts",
     "test/unit_conversion_activity_test.ts",
+    "test/unit_conversion_both_paths_test.ts",
     "test/unit_conversion_flags_test.ts",
     "test/unit_conversion_view_test.ts",
     "test/unit_converter_privacy_test.ts",
