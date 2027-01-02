@@ -6,7 +6,7 @@
   * Topics do not author HTML or fixed page positions.
   */
 import { CONSTANTS_DB } from "@core/physics/constants_registry.js";
-import { formatGivenValue } from "@core/physics/dimensions.js";
+import { formatGivenValue, fmtSigFig } from "@core/physics/dimensions.js";
 import { unitToTex } from "@cas/units/definitions.js";
 import {
     buildStatementIR,
@@ -214,6 +214,15 @@ export function composeProblemStatementBlocks(openingBlock: StatementBlock, cont
     return blocks;
 }
 
+function formatRoundedGivenValue(value: number, scientific: boolean): string {
+    const text = String(value);
+    if (/^[-+]?\d+\.\d$/.test(text)) {
+        const digits = text.replace(/^[-+]?/, "").replace(/^0*\.?/, "").replace(".", "").replace(/^0+/, "");
+        if (digits.length <= 4) return fmtSigFig(value, digits.length, true, { scientific });
+    }
+    return fmtSigFig(Number(value.toPrecision(3)), 3, true, { scientific });
+}
+
 function formatGivenFactContent(fact: StatementGivenFact, includeName = true): StatementInlineSegment[] {
     if (!fact || fact.kind !== "given") {
         throw new TypeError("Only explicit given facts can be formatted as supplied quantities.");
@@ -226,13 +235,12 @@ function formatGivenFactContent(fact: StatementGivenFact, includeName = true): S
         dimension: payload.dimension
     };
     if (typeof payload.value !== "number") throw new TypeError("A given fact must contain a numeric value.");
-    const formattedValue = formatGivenValue(
-        payload.value,
-        meta,
-        true,
-        payload.unit,
-        { scientific: payload.scientific }
-    );
+    const display = payload.display;
+    const nonNumericDisplay = typeof display === "string" && display.trim() !== "" &&
+        !Number.isFinite(Number(display.replace(/\{,\}/g, "").replace(/,/g, "")));
+    const formattedValue = payload.isConstant && nonNumericDisplay
+        ? formatGivenValue(payload.value, meta, true, payload.unit, { scientific: payload.scientific })
+        : formatRoundedGivenValue(payload.value, payload.scientific === true);
     const assignment: StatementInlineSegment[] = [{
         type: "variable",
         variable: payload.variable,

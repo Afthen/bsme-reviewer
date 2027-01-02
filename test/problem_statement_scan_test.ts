@@ -23,6 +23,15 @@ test("100-problem scan", async () => {
     if (sys === "SI") si++; else if (sys === "US") us++; else mixed++;
     const stmt = problem.statement || "";
     if (/Assume the stated values are exact|This result governs/.test(stmt)) boiler++;
+    for (const match of stmt.matchAll(/= \$([^$]+)\$/g)) {
+      const mantissa = match[1].split("\\times")[0].replace(/[{},]/g, "");
+      for (const raw of mantissa.match(/\d+(?:\.\d+)?/g) || []) {
+        let digits = raw.replace(".", "");
+        if (!raw.includes(".")) digits = digits.replace(/0+$/, "");
+        digits = digits.replace(/^0+/, "");
+        if (digits.length > 3) highSig++;
+      }
+    }
   }
   console.log("unused", unused, "multiUnit", multiUnit, "highSig", highSig, "boiler", boiler, "mismatch", mismatch, "SI", si, "US", us, "MIXED", mixed);
   assert.equal(unused, 0);
