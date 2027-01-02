@@ -854,6 +854,9 @@ export function solveUnitAlgebra(
         if (list.length > 0) compensateSharedToken(k, sub.resolvedUnitByTok?.[k]);
       }
       conversionScalars.push(...(sub.conversionScalars || []));
+      if (sub.globalConversionTex) {
+        globalConversionTex = (globalConversionTex || "") + sub.globalConversionTex;
+      }
     };
 
     const unfactoredSums: UnfactoredSum[] = [];
