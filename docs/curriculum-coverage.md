@@ -25,16 +25,28 @@ The following inventory is derived from the canonical `catalog.contentCrosswalk`
 
 | Content inventory | Count / PRC association | Interpretation |
 |---|---:|---|
-| Generated-problem topic entries | 66 total | Canonical crosswalk entries; one topic may associate with more than one PRC group. |
+| Generated-problem topic entries | 82 total | Canonical crosswalk entries; one topic may associate with more than one PRC group. |
 | Generated-problem topics mapped to Machine Design, Materials and Shop Practice | 41 | Topic classification only; not item-level assessment coverage. |
-| Generated-problem topics mapped to Mathematics, Engineering Economics and Basic Engineering Sciences | 19 | Topic classification only. |
-| Generated-problem topics mapped to Power Plant Engineering | 23 | Topic classification only. |
+| Generated-problem topics mapped to Mathematics, Engineering Economics and Basic Engineering Sciences | 20 | Topic classification only. |
+| Generated-problem topics mapped to Power Plant Engineering | 38 | Topic classification only. |
 | MCQ-bank entries | 67 total | Includes MELE, supplemental foundation, and external Civil Service Exam banks. |
 | MCQ-bank associations to Power Plant Engineering | 41 | Includes the three Control Engineering banks currently crosswalked to this PRC group; that classification itself requires competency-level review. |
 | MCQ-bank associations to Mathematics, Engineering Economics and Basic Engineering Sciences | 17 | Bank-level associations, not proof that the group's full TOS is assessed. |
 | MCQ-bank associations to Machine Design, Materials and Shop Practice | **0** | The catalog currently has no MCQ-bank association for the 30%-weighted Machine Design group. |
 
 The 67 MCQ-bank entries comprise 46 PIPE-CNS banks, three Control Engineering banks, eight supplemental Algebra/Advanced Algebra banks, and ten Civil Service Exam banks. Supplemental foundations and Civil Service Exam content must not be counted as MELE coverage. A bank's presence or a broad title does not establish that its questions directly assess a PRC competency.
+
+### Refrigeration engineering generated topic coverage
+
+Fifteen repository topics now map the Refrigeration Engineering and Applications block (10 TOS items) to the `refrigeration-systems` course and `prc-power-plant-engineering` group:
+
+- Cycles: `refrigeration_cycles_cop`, `refrigeration_cycles_capacity`, `refrigeration_cycles_actual`.
+- Carnot limits: `refrigeration_carnot_cop`, `refrigeration_carnot_limits`, `refrigeration_carnot_temps`.
+- Cooling load: `refrigeration_cooling_load_chill`, `refrigeration_cooling_load_storage`, `refrigeration_cooling_load_ice`.
+- Refrigerants: `refrigeration_refrigerants_properties`, `refrigeration_refrigerants_safety`, `refrigeration_refrigerants_tables`.
+- Equipment: `refrigeration_equipment_condensers`, `refrigeration_equipment_evaporators`, `refrigeration_equipment_controls`.
+
+The cycle and load topics use typed SI relations with US projection, including 1 refrigeration ton = 3.517 kW and water cp = 4.186 kJ/(kg*K). The R-134a property and saturation-table topics use the public FluidProps saturation table (CoolProp 8.0.0; Tillner-Roth & Baehr 1994), row -10 °C for properties and rows -10 °C and 40 °C for the pressure-temperature lookup. The safety topic records the ASHRAE 34 groups R-134a A1 and R-717 B2L and the IPCC AR4 GWP100 values R-134a 1,430 and R-717 0; its generated relation covers CO2-equivalent charge only. These entries are topic classification and knowledge-backed formulas, not item-level assessment coverage or validated learner evidence. Definition and explanation prompts remain a content-authoring gap; the generated relations currently exercise numerical solve items and relation-derived conceptual variations.
 
 The earlier standalone MCQ-bank proposals for Mathematics/Basic Sciences and Machine Design (#833/#834) were closed unmerged because their implementation boundary was superseded by the unified knowledge/assessment architecture (#875). They are migration sources, not delivered content. Reuse only question assets, provenance, tests, and independent oracles that pass review against the canonical typed contracts.
 

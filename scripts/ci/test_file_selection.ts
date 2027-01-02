@@ -69,7 +69,7 @@ const TEST_GROUPS = Object.freeze({
   ],
   powerplant: [
     "test/powerplant_design_topics_test.js", "test/problem_statement_test.js",
-    "test/statement_ir_test.js", "test/steam_properties_test.js",
+    "test/refrigeration_test.js", "test/statement_ir_test.js", "test/steam_properties_test.js",
     "test/topic_system_contract_test.js"
   ],
   hvac: [
