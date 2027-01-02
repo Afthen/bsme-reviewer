@@ -319,3 +319,48 @@ export function findControlProblems(controls: readonly SeeControl[]): SeeControl
 
   return problems;
 }
+
+export interface SeeDumpEntry {
+  readonly region: string;
+  readonly role: string;
+  readonly name: string;
+  readonly bbox: { readonly x: number; readonly y: number; readonly width: number; readonly height: number };
+  readonly fontSize: number;
+  readonly headingLevel?: number | null;
+  readonly disabled?: boolean;
+  readonly inert?: boolean;
+  readonly href?: string | null;
+}
+
+const REGION_ORDER: readonly string[] = ["header", "nav", "main", "aside", "footer", "other"];
+
+export function formatSeeDump(entries: readonly SeeDumpEntry[]): string {
+  const groups = new Map<string, SeeDumpEntry[]>();
+  for (const entry of entries) {
+    const region = REGION_ORDER.includes(entry.region) ? entry.region : "other";
+    const list = groups.get(region) ?? [];
+    list.push(entry);
+    groups.set(region, list);
+  }
+  const lines: string[] = [];
+  for (const region of REGION_ORDER) {
+    const list = groups.get(region);
+    if (!list || list.length === 0) continue;
+    list.sort((a, b) => (a.bbox.y - b.bbox.y) || (a.bbox.x - b.bbox.x));
+    lines.push(`## ${region}`);
+    for (const entry of list) {
+      const parts: string[] = [];
+      parts.push(`${entry.role}`);
+      if (entry.headingLevel) parts.push(`h${entry.headingLevel}`);
+      const name = (entry.name ?? "").replace(/\\s+/g, " ").trim();
+      parts.push(`"${name}"`);
+      parts.push(`@${Math.round(entry.bbox.x)},${Math.round(entry.bbox.y)} ${Math.round(entry.bbox.width)}x${Math.round(entry.bbox.height)}`);
+      parts.push(`fs=${Math.round(entry.fontSize)}`);
+      if (entry.disabled) parts.push("disabled");
+      if (entry.inert) parts.push("inert");
+      if (entry.href) parts.push(`href=${entry.href}`);
+      lines.push(parts.join(" "));
+    }
+  }
+  return lines.join("\\n");
+}
