@@ -5,7 +5,7 @@ export const VARS = Object.freeze({
   theta: {
     name: "Bend Angle",
     symbol: "theta",
-    dimension: DIMENSIONS.DIMENSIONLESS,
+    dimension: DIMENSIONS.ANGLE,
     unit: "deg",
     typical: [90, 90],
     domain: { min: 0 },

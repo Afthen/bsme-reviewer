@@ -13,8 +13,8 @@ defineRelation({
 defineRelation({
   id: "eq_extrusion_force",
   name: "Ideal Extrusion Force",
-  canonicalTex: "F = A0 * k * log(R)",
-  formula: "F = A0 * k * log(R)",
-  ...systemUnitVariants("F = A0 * k * log(R)", {"A0": "mm^2", "k": "MPa", "R": "1", "F": "N"}, {"A0": "mm^2", "k": "MPa", "R": "1", "F": "N"}, "F = A0 * k * log(R)")
+  canonicalTex: "F = A0 * k * ln(R)",
+  formula: "F = A0 * k * ln(R)",
+  ...systemUnitVariants("F = A0 * k * ln(R)", {"A0": "mm^2", "k": "MPa", "R": "1", "F": "N"}, {"A0": "mm^2", "k": "MPa", "R": "1", "F": "N"}, "F = A0 * k * ln(R)")
 }),
 ]);

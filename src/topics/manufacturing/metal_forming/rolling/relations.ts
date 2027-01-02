@@ -13,11 +13,11 @@ defineRelation({
 defineRelation({
   id: "eq_rolling_true_strain",
   name: "True Strain",
-  canonicalTex: "eps = log(t0 / tf)",
-  formula: "eps = log(t0 / tf)",
+  canonicalTex: "eps = ln(t0 / tf)",
+  formula: "eps = ln(t0 / tf)",
   variants: {
-    SI: { formula: "eps = log(t0 / tf)" },
-    US: { formula: "eps = log(t0 / tf)" }
+    SI: { formula: "eps = ln(t0 / tf)" },
+    US: { formula: "eps = ln(t0 / tf)" }
   }
 }),
 ]);

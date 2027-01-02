@@ -21,7 +21,7 @@ export const VARS = Object.freeze({
   r: {
     name: "Percent Reduction",
     symbol: "r",
-    dimension: DIMENSIONS.DIMENSIONLESS,
+    dimension: DIMENSIONS.PERCENTAGE,
     unit: "%",
     typical: [20, 35],
   },
