@@ -106,6 +106,9 @@ Before changing equation reasoning, cross-subject discovery, generated problems,
 - Migrate one cohesive runtime responsibility at a time (`.d.ts` files do not count as migrated runtime). Build generated JavaScript with `npm run build`; never commit generated JavaScript. Emitted JS must be reproducible byte-for-byte from the committed compiler config—never hand-edit generated output.
 
 Machine-enforced (see `npm run verify:agent-rules`): no hand-written JS outside the alias shim and ratchet allowlists (`scripts/ci/check_no_handwritten_js.js`), no committed generated output (`scripts/ci/check_committed_generated_output.js`), folder direction (`scripts/ci/check_folder_direction.js`), import depth (`scripts/ci/check_relative_imports.js`), and the Node TypeScript ratchet (`scripts/ci/check_node_typecheck_baseline.js`).
+- Open issues must be owned by an open PR, a 24h claim comment, a `parked` label, or an owner-action marker; the `queue` label is not an exemption (enforced by `scripts/governance/issue-pr-bijection.cjs`).
+- Remote branches other than `main` must be the head of an open PR or carry a `keep/` prefix (enforced by `scripts/governance/issue-pr-bijection.cjs`).
+- Duplicate open issues (shared title words or file paths) must be folded or marked `distinct: #N` (enforced by `scripts/governance/issue-pr-bijection.cjs`).
 - Pair migrations with strict compile-time contract fixtures and runtime tests using independent engineering oracles.
 
 ## Verification, test discipline, and delivery
