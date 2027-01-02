@@ -1,0 +1,102 @@
+hows loading state, caches one fetch, and renders the
+   assert.ok(calls.some(call => call[0] === "practice" && call[1][0] === "mesl-statics-vector-dot-product"));
++  assert.ok(calls.some(call => call[0] === "study" && call[1] === "mesl-som-cantilever-end-load-deflection"));
++  assert.ok(calls.some(call => call[0] === "studyIds" && call[1] === "mesl-som-cantilever-end-load-deflection"));
+ });
+diff --git a/test/curriculum_explorer_view_test.ts b/test/curriculum_explorer_view_test.ts
+index 04f4f78..e9332aa 100644
+--- a/test/curriculum_explorer_view_test.ts
++++ b/test/curriculum_explorer_view_test.ts
+@@ -3,3 +3,3 @@ import { readFileSync } from "node:fs";
+ import test from "node:test";
+-import { buildCurriculumExplorerModel, buildKnowledgeGraphExplorerModel, filterCurriculumCourses } from "@ui/curriculum/curriculum_explorer_view.js";
++import { buildCurriculumExplorerModel, buildKnowledgeGraphExplorerModel, filterCurriculumCourses, studyTopicForModule } from "@ui/curriculum/curriculum_explorer_view.js";
+ import { loadCurriculumKnowledgeGraph } from "@curriculum/knowledge_graph.js";
+@@ -69,2 +69,11 @@ test("MESL, MELE, content, and search filters return the intended course sets",
+ 
++test("MESL curriculum modules expose a Study target only for topics with a lesson", () => {
++  const modules = model.meslCourses.flatMap(course => course.modules);
++  const module = modules.find(item => [...(item.knowledgeTopicIds ?? []), ...item.candidateKnowledgeTopicIds].includes("mesl-som-cantilever-end-load-deflection"));
++  assert.ok(module);
++  assert.equal(studyTopicForModule(module, ["mesl-som-cantilever-end-load-deflection"]), "mesl-som-cantilever-end-load-deflection");
++  assert.equal(studyTopicForModule(module, []), null);
++  assert.equal(studyTopicForModule(module, ["stress_torsion"]), null);
++});
++
+ test("MESL Statics force-equilibrium exposes stable vector assessment topic identities", () => {
+diff --git a/test/study_lesson_gate_test.ts b/test/study_lesson_gate_test.ts
+index c34d517..60db611 100644
+--- a/test/study_lesson_gate_test.ts
++++ b/test/study_lesson_gate_test.ts
+@@ -140,2 +140,11 @@ test("cantileverEndLoadDeflectionLesson carries the cantilever topic id and four
+ 	assert.equal(cantileverEndLoadDeflectionLesson.parts[3]!.kind, "check-question");
++	assert.equal(cantileverEndLoadDeflectionLesson.parts[2]!.interactive?.label, "End load P");
++	assert.equal(cantileverEndLoadDeflectionLesson.parts[3]!.checks?.length, 3);
++	assert.equal(cantileverEndLoadDeflectionLesson.reading?.length, 1);
++});
++
++test("cantilever interactive value updates the tip deflection result", () => {
++	const interactive = cantileverEndLoadDeflectionLesson.parts[2]!.interactive!;
++	assert.ok(Math.abs(interactive.calculate(1000) - 8.333333333333334) < 1e-9);
++	assert.ok(Math.abs(interactive.calculate(2000) - 16.666666666666668) < 1e-9);
+ });
+diff --git a/test/study_lesson_view_test.ts b/test/study_lesson_view_test.ts
+index 52117bd..5829694 100644
+--- a/test/study_lesson_view_test.ts
++++ b/test/study_lesson_view_test.ts
+@@ -3,3 +3,4 @@ import assert from "node:assert/strict";
+ import { renderStudyLessonView } from "@ui/study/study_lesson_view.js";
+-import type { LessonPart } from "@core/study/lesson_gate.js";
++import type { LessonPart, LessonReadingLink } from "@core/study/lesson_gate.js";
++import { cantileverEndLoadDeflectionLesson } from "@topics/machine_design/beams/cantilever_end_load_deflection/lesson.js";
+ 
+@@ -27,2 +28,10 @@ class MockElement {
+   tabIndex = 0;
++  value = "";
++  min = "";
++  max = "";
++  step = "";
++  href = "";
++  target = "";
++  rel = "";
++  htmlFor = "";
+   constructor(tag: string) {
+@@ -114,2 +123,3 @@ interface RenderOverrides {
+   parts?: readonly LessonPart[];
++  reading?: readonly LessonReadingLink[];
+   onComplete?: () => void;
+@@ -195,2 +205,34 @@ test("Learn lesson view moves to the next part, focuses its heading, and finishe
+ 
++test("Learn lesson view updates the interactive value live and gives instant check feedback", () => {
++  withDocument(() => {
++    const { root } = render({
++      topicId: cantileverEndLoadDeflectionLesson.topicId,
++      title: cantileverEndLoadDeflectionLesson.title,
++      parts: cantileverEndLoadDeflectionLesson.parts,
++      reading: cantileverEndLoadDeflectionLesson.reading
++    });
++    buttons(root).find(button => button.textContent === "Next part")!.click();
++    buttons(root).find(button => button.textContent === "Next part")!.click();
++    const input = first(root, "study-lesson-interactive-input");
++    assert.equal(input.value, "1000");
++    const result = first(root, "study-lesson-interactive-result");
++    assert.equal(result.textContent, "Tip deflection delta: 8.33 mm");
++    input.value = "2000";
++    input.listeners.input![0]!({ target: input });
++    assert.equal(result.textContent, "Tip deflection delta: 16.7 mm");
++    buttons(root).find(button => button.textContent === "Next part")!.click();
++    const options = all(root, "study-lesson-check-option");
++    assert.equal(options.length, 9);
++    const firstCheck = all(root, "study-lesson-check")[0]!;
++    const firstFeedback = firstCheck.children.find(child => child.className === "study-lesson-check-feedback")!;
++    firstCheck.children[1]!.children[0]!.click();
++    assert.match(firstFeedback.textContent, /^Try again\./);
++    firstCheck.children[1]!.children[2]!.click();
++    assert.match(firstFeedback.textContent, /^Correct\./);
++    const readingLink = first(root, "study-lesson-reading-link");
++    assert.equal(readingLink.textContent, "Strength of Materials (LibreTexts)");
++    assert.match(readingLink.href, /^https:\/\/eng\.libretexts\.org\//);
++  });
++});
++
+ test("Learn lesson view ignores a missing root and an empty lesson", () => {
