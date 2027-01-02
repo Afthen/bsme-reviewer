@@ -363,7 +363,7 @@ export function renderStudyLauncherView(
   breadcrumbs.setAttribute("aria-label", "Breadcrumb");
   const breadcrumbList = element("ol");
   const homeCrumb = element("li");
-  const homeLink = element("a", "", "BSME Reviewer");
+  const homeLink = element("a", "", "Home");
   homeLink.href = "#view-study";
   homeCrumb.appendChild(homeLink);
   const currentCrumb = element("li", "", "Study");
