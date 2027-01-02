@@ -113,14 +113,15 @@ jobs:
                  selected["test/spatial_process_view_test.js"]=1;;
               src/core/spatial/spatial_model.js|src/ui/spatial/spatial_scene_view.js|src/topics/machine_design/**/diagram.js|src/topics/powerplant_design/**/diagram.js|src/topics/**/index.js)
                 selected["test/spatial_model_test.js"]=1 ;;
-              src/core/study/study_preferences.js|src/core/study/study_session.js|src/core/study/study_activity_recipe.js|src/ui/study/study_launcher_view.js|src/ui/study/study_activity_selector.js|test/study_preferences_test.js|test/study_launcher_view_test.js|test/study_activity_selector_test.js|test/study_activity_recipe_test.js|test/study_session_test.js)
+              src/core/study/study_preferences.js|src/core/study/study_session.js|src/core/study/study_activity_recipe.js|src/ui/study/study_launcher_view.js|src/ui/study/study_activity_selector.js|src/ui/study/review_later_view.js|test/study_preferences_test.js|test/study_launcher_view_test.js|test/study_activity_selector_test.js|test/study_activity_recipe_test.js|test/study_session_test.js|test/review_later_view_test.js)
                 selected["test/study_preferences_test.js"]=1
                 selected["test/study_launcher_view_test.js"]=1
                 selected["test/github_platform_contract_test.js"]=1
                 selected["test/theme_controller_test.js"]=1
                 selected["test/study_activity_selector_test.js"]=1
                 selected["test/study_activity_recipe_test.js"]=1
-                selected["test/study_session_test.js"]=1 ;;
+                selected["test/study_session_test.js"]=1
+                selected["test/review_later_view_test.js"]=1 ;;
               src/ui/equations/equation_derivation_view.js|src/core/knowledge/equation.js)
                 selected["test/equation_model_test.js"]=1 ;;
               src/ui/sidebar_view.js|index.html|app.js|styles/*)
@@ -166,6 +167,8 @@ jobs:
                 selected["$file"]=1 ;;
               test/*.test.js)
                 selected["$file"]=1 ;;
+              docs/pedagogy-screen-map.md|docs/learning-ux-evidence.md|docs/learner-journey.md|docs/feature-map.md|docs/multiple-choice.md)
+                selected["test/pedagogy_screen_map_test.js"]=1 ;;
               docs/*|README.md|package.json|package-lock.json|.nvmrc|.github/workflows/*)
                 ;;
               src/core/knowledge/equation_path.js)
@@ -289,16 +292,15 @@ jobs:
         uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed
         with:
           deno-version: v2.9.5
-      - name: Build generated JavaScript from TypeScript
-        run: deno task build
       - name: Prepare tmp directory
         run: mkdir -p tmp
       - name: Run derivation matrix shard
         env:
+          BSME_TEST_FILES: test/derivation_matrix_test.js
           MATRIX_SHARD_INDEX: ${{ matrix.shard }}
           MATRIX_SHARD_TOTAL: ${{ strategy.job-total }}
           BSME_TEST_TIMINGS: "1"
-        run: node --import ./scripts/ci/alias_loader.mjs --test test/derivation_matrix_test.js
+        run: deno task test
       - name: Upload matrix test log on failure
         if: failure()
         uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
@@ -416,35 +418,5 @@ jobs:
         run: deno task verify:types
       - name: Enforce machine-checked agent rules
         run: deno task verify:agent-rules
-
-  pr-size:
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-      - name: Set up Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - name: Install locked dependencies
-        run: npm ci
-      - name: Set up Deno
-        uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed
-        with:
-          deno-version: v2.9.5
-      - name: Build generated JavaScript from TypeScript
-        run: deno task build
-      - name: Write PR body to file
-        env:
-          GITHUB_EVENT_PATH: ${{ github.event_path }}
-        run: node -e "const fs=require('fs');const e=JSON.parse(fs.readFileSync(process.env.GITHUB_EVENT_PATH,'utf8'));fs.writeFileSync('pr-body.txt', (e.pull_request && e.pull_request.body) || '');" 
-      - name: Check PR size
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          HEAD_SHA: ${{ github.sha }}
-        run: node scripts/ci/check_pr_size.js --base "$BASE_SHA" --head "$HEAD_SHA" --pr-body-file pr-body.txt
+      - name: Enforce performance budgets
+        run: npx tsc scripts/ci/check_generation_budget.ts --module esnext --target es2022 --moduleResolution bundler --skipLibCheck --esModuleInterop --outDir scripts/ci && node --import ./scripts/ci/alias_loader.mjs scripts/ci/check_generation_budget.js
