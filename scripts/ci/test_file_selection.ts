@@ -261,6 +261,8 @@ export function selectTestsForChangedPaths(
         add(["test/merged_branch_cleanup_test.js"]);
       } else if (file === "scripts/ci/check_no_bak_files.js") {
         add(["test/no_bak_files_check_test.js"]);
+      } else if (file === "scripts/ci/check_worktrees.js") {
+        add(["test/worktree_check_test.js"]);
       } else if (
         file === "scripts/ci/test_file_selection.js" ||
         file === "scripts/ci/ci_verification_plan.mjs" ||
