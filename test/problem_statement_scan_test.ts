@@ -19,7 +19,7 @@ test("100-problem scan", async () => {
     const topicId = TOPICS[i % TOPICS.length];
     const topic = await loadTopic(topicId);
     const problem: any = withSeededRandom(i + 1, () => generateProblem(topic, () => 0, { statementSeed: i + 1, generationProfile: { disableFading: true } }));
-    const sys = problem.sys || "SI";
+    const sys = problem.system?.sys || "SI";
     if (sys === "SI") si++; else if (sys === "US") us++; else mixed++;
     const stmt = problem.statement || "";
     if (/Assume the stated values are exact|This result governs/.test(stmt)) boiler++;
@@ -30,5 +30,7 @@ test("100-problem scan", async () => {
   assert.equal(highSig, 0);
   assert.equal(boiler, 0);
   assert.equal(mismatch, 0);
-  // system mix reported above; not a hard gate on this branch
+  assert.ok(si >= 25 && si <= 55, `SI ${si} outside 40/40/20 range`);
+  assert.ok(us >= 25 && us <= 55, `US ${us} outside 40/40/20 range`);
+  assert.ok(mixed >= 8 && mixed <= 32, `MIXED ${mixed} outside 40/40/20 range`);
 });
