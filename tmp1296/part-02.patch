@@ -1,0 +1,133 @@
+b/src/topics/machine_design/beams/cantilever_end_load_deflection/lesson.ts
+index 1e2953a..3a91067 100644
+--- a/src/topics/machine_design/beams/cantilever_end_load_deflection/lesson.ts
++++ b/src/topics/machine_design/beams/cantilever_end_load_deflection/lesson.ts
+@@ -4,3 +4,4 @@ import type { Lesson } from "@core/study/lesson_gate.js";
+  * Pilot lesson for the MESL cantilever deflection topic.
+- * Every fact comes from the topic relations and system; no content is invented.
++ * Symbolic steps come from the topic relations and system. The interactive example
++ * uses a clearly labelled sample beam to show the deflection relation live.
+  */
+@@ -9,2 +10,8 @@ export const cantileverEndLoadDeflectionLesson: Lesson = Object.freeze({
+   title: "Cantilever Beam Deflection under an End Load",
++  reading: Object.freeze([
++    Object.freeze({
++      label: "Strength of Materials (LibreTexts)",
++      url: "https://eng.libretexts.org/Bookshelves/Mechanical_Engineering/Strength_of_Materials"
++    })
++  ]),
+   parts: Object.freeze([
+@@ -40,3 +47,4 @@ export const cantileverEndLoadDeflectionLesson: Lesson = Object.freeze({
+         "Tip deflection: delta = P * L^3 / (3 * E * I).",
+-        "Each step is symbolic. No invented numbers are shown."
++        "Each step is symbolic. No invented numbers are shown.",
++        "For this example beam, L = 2 m, E = 200 GPa, and I = 1.6e-6 m^4. Change the end load P and watch the tip deflection."
+       ]),
+@@ -46,3 +54,14 @@ export const cantileverEndLoadDeflectionLesson: Lesson = Object.freeze({
+         Object.freeze({ step: "Tip deflection", content: "delta = P * L^3 / (3 * E * I)." })
+-      ])
++      ]),
++      interactive: Object.freeze({
++        label: "End load P",
++        unit: "N",
++        min: 250,
++        max: 4000,
++        step: 250,
++        initial: 1000,
++        resultLabel: "Tip deflection delta",
++        resultUnit: "mm",
++        calculate: (P: number) => (P * Math.pow(2, 3)) / (3 * 200e9 * 1.6e-6) * 1000
++      })
+     }),
+@@ -51,5 +70,22 @@ export const cantileverEndLoadDeflectionLesson: Lesson = Object.freeze({
+       heading: "Check question",
+-      body: Object.freeze([
+-        "If the span L doubles while P, E, and I stay constant, what happens to the tip deflection?",
+-        "It grows by a factor of 8, because deflection scales with L cubed."
++      body: Object.freeze(["Answer each check. You get instant feedback. No score is recorded."]),
++      checks: Object.freeze([
++        Object.freeze({
++          question: "If the span L doubles while P, E, and I stay constant, what happens to the tip deflection?",
++          options: Object.freeze(["It doubles", "It grows by a factor of 4", "It grows by a factor of 8"]),
++          answerIndex: 2,
++          explanation: "Deflection scales with L cubed, so 2^3 = 8."
++        }),
++        Object.freeze({
++          question: "Which change lowers the tip deflection?",
++          options: Object.freeze(["A larger E", "A longer L", "A smaller I"]),
++          answerIndex: 0,
++          explanation: "E is in the denominator of delta = P * L^3 / (3 * E * I)."
++        }),
++        Object.freeze({
++          question: "What does I stand for in the deflection formula?",
++          options: Object.freeze(["Cross-section area", "Second moment of area", "Young's modulus"]),
++          answerIndex: 1,
++          explanation: "I is the second moment of area, in m^4."
++        })
+       ])
+diff --git a/src/ui/curriculum/curriculum_explorer_controller.ts b/src/ui/curriculum/curriculum_explorer_controller.ts
+index b5d04de..b0f4ad3 100644
+--- a/src/ui/curriculum/curriculum_explorer_controller.ts
++++ b/src/ui/curriculum/curriculum_explorer_controller.ts
+@@ -17,2 +17,4 @@ export interface CurriculumExplorerControllerServices {
+   readonly onPracticeTopics: (topicIds: readonly string[]) => void;
++  readonly onStudyTopic?: (topicId: string) => void;
++  readonly studyTopicIds?: readonly string[];
+   readonly onBack?: () => void;
+@@ -84,3 +86,5 @@ export class CurriculumExplorerController {
+         onOpenTopics: this.services.onOpenTopics,
+-        onPracticeTopics: this.services.onPracticeTopics
++        onPracticeTopics: this.services.onPracticeTopics,
++        ...(this.services.onStudyTopic ? { onStudyTopic: this.services.onStudyTopic } : {}),
++        ...(this.services.studyTopicIds ? { studyTopicIds: this.services.studyTopicIds } : {})
+       });
+diff --git a/src/ui/curriculum/curriculum_explorer_view.ts b/src/ui/curriculum/curriculum_explorer_view.ts
+index 0c2eeab..c09f0a6 100644
+--- a/src/ui/curriculum/curriculum_explorer_view.ts
++++ b/src/ui/curriculum/curriculum_explorer_view.ts
+@@ -284,2 +284,9 @@ function renderMeslCurriculumSection(model: ExplorerModel, options: CurriculumEx
+       }
++      const studyTopicId = options.onStudyTopic ? studyTopicForModule(module, options.studyTopicIds ?? []) : null;
++      if (studyTopicId) {
++        const study = el("button", "btn btn-primary curriculum-study-module", "Study");
++        study.type = "button";
++        study.addEventListener("click", () => options.onStudyTopic?.(studyTopicId));
++        moduleBody.append(study);
++      }
+       const references = (module.referenceIds ?? []).flatMap(id => {
+@@ -555,2 +562,10 @@ export interface CurriculumExplorerOptions {
+   onPracticeTopics?: (topicIds: readonly string[]) => void;
++  onStudyTopic?: (topicId: string) => void;
++  studyTopicIds?: readonly string[];
++}
++
++export function studyTopicForModule(module: CurriculumModule, studyTopicIds: readonly string[] = []): string | null {
++  const wanted = new Set(studyTopicIds);
++  const topicIds = [...(module.knowledgeTopicIds ?? []), ...(module.candidateKnowledgeTopicIds ?? [])];
++  return topicIds.find(topicId => wanted.has(topicId)) ?? null;
+ }
+diff --git a/src/ui/study/study_lesson_view.ts b/src/ui/study/study_lesson_view.ts
+index fbb171e..67f524d 100644
+--- a/src/ui/study/study_lesson_view.ts
++++ b/src/ui/study/study_lesson_view.ts
+@@ -1,2 +1,2 @@
+-import type { LessonPart } from "@core/study/lesson_gate.js";
++import type { LessonPart, LessonReadingLink } from "@core/study/lesson_gate.js";
+ function element<K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, text?: string): HTMLElementTagNameMap[K] {
+@@ -7,2 +7,9 @@ function element<K extends keyof HTMLElementTagNameMap>(tag: K, className?: stri
+ }
++function formatLessonNumber(value: number): string {
++	if (!Number.isFinite(value)) return "Not a number";
++	if (value === 0) return "0";
++	const abs = Math.abs(value);
++	if (abs >= 100000 || abs < 0.001) return value.toExponential(3).replace(/\.?0+e/, "e");
++	return String(Number(value.toPrecision(3)));
++}
+ const CREDIT_NOTE_ID = "study-lesson-credit-note";
+@@ -12,2 +19,3 @@ export interface StudyLessonViewOptions {
+ 	readonly parts: readonly LessonPart[];
++	readonly reading?: readonly LessonReadingLink[];
+ 	readonly onComplete: () => void;
+@@ -16,3 +24,3 @@ export interface StudyLessonViewOptions {
+ }
+-export function renderStu
