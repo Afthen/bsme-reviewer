@@ -1,4 +1,4 @@
-import type { RelationSpec } from "@core/knowledge/relation_builder.js";
+import { defineRelation } from "@core/knowledge/relation_builder.js";
 export const RELS = Object.freeze([
-  { id: "eq_gas_compressors_polytropic", name: "Relation", canonicalTex: "y = x", baseFormula: "y = x", nodes: ["x","y"] }
-] satisfies readonly RelationSpec[]);
+  defineRelation({ id: "eq_comp_polytropic", name: "Polytropic Work", canonicalTex: "w = [n/(n-1)] R T1 [(p2/p1)^((n-1)/n)-1]", formula: "w = (n / (n - 1)) * R * T1 * ((p2 / p1) ** ((n - 1) / n) - 1)" })
+]);

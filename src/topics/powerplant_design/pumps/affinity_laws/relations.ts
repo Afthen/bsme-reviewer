@@ -1,4 +1,6 @@
-import type { RelationSpec } from "@core/knowledge/relation_builder.js";
+import { defineRelation } from "@core/knowledge/relation_builder.js";
 export const RELS = Object.freeze([
-  { id: "eq_pumps_affinity_laws", name: "Relation", canonicalTex: "y = x", baseFormula: "y = x", nodes: ["x","y"] }
-] satisfies readonly RelationSpec[]);
+  defineRelation({ id: "eq_pump_affinity_q", name: "Affinity Law Flow", canonicalTex: "Q2/Q1 = N2/N1", formula: "Q2 = Q1 * (N2 / N1)" }),
+  defineRelation({ id: "eq_pump_affinity_h", name: "Affinity Law Head", canonicalTex: "H2/H1 = (N2/N1)^2", formula: "H2 = H1 * (N2 / N1) * (N2 / N1)" }),
+  defineRelation({ id: "eq_pump_affinity_p", name: "Affinity Law Power", canonicalTex: "P2/P1 = (N2/N1)^3", formula: "P2 = P1 * (N2 / N1) * (N2 / N1) * (N2 / N1)" })
+]);

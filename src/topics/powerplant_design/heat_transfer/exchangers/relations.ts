@@ -1,4 +1,5 @@
-import type { RelationSpec } from "@core/knowledge/relation_builder.js";
+import { defineRelation } from "@core/knowledge/relation_builder.js";
 export const RELS = Object.freeze([
-  { id: "eq_heat_transfer_exchangers", name: "Relation", canonicalTex: "y = x", baseFormula: "y = x", nodes: ["x","y"] }
-] satisfies readonly RelationSpec[]);
+  defineRelation({ id: "eq_lmtd", name: "LMTD", canonicalTex: "LMTD = (dT1 - dT2)/ln(dT1/dT2)", formula: "LMTD = (dT1 - dT2) / ln(dT1 / dT2)" }),
+  defineRelation({ id: "eq_q_lmtd", name: "Heat Rate from LMTD", canonicalTex: "Q = U A LMTD", formula: "Q = U * A * LMTD" })
+]);
