@@ -8269,6 +8269,126 @@
           "prc-machine-design-materials-shop-practice"
         ],
         "classification": "repository-topic"
+      },
+      {
+        "contentId": "me_laws_ra8495_board",
+        "title": "RA 8495 Board of Mechanical Engineering",
+        "primaryCourseId": "me-laws-ethics-codes-standards",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-mathematics-economics-basic-sciences"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "me_laws_ra8495_exam",
+        "title": "RA 8495 Board Exam Rules",
+        "primaryCourseId": "me-laws-ethics-codes-standards",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-mathematics-economics-basic-sciences"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "me_laws_ra8495_practice",
+        "title": "RA 8495 Practice Terms",
+        "primaryCourseId": "me-laws-ethics-codes-standards",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-mathematics-economics-basic-sciences"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "ethics_code_duties",
+        "title": "Code of Ethics Duties",
+        "primaryCourseId": "me-laws-ethics-codes-standards",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-mathematics-economics-basic-sciences"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "ethics_contracts_terms",
+        "title": "Contracts and Obligations Terms",
+        "primaryCourseId": "me-laws-ethics-codes-standards",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-mathematics-economics-basic-sciences"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "code_clauses_mechanical_code",
+        "title": "Mechanical Code Clauses",
+        "primaryCourseId": "me-laws-ethics-codes-standards",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-mathematics-economics-basic-sciences"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "code_clauses_psme_code",
+        "title": "PSME Code Clauses",
+        "primaryCourseId": "me-laws-ethics-codes-standards",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-mathematics-economics-basic-sciences"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "economics_deferred_annuity",
+        "title": "Deferred Annuity",
+        "primaryCourseId": "engineering-economics",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-mathematics-economics-basic-sciences"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "economics_alternatives",
+        "title": "Alternatives by Present Worth",
+        "primaryCourseId": "engineering-economics",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-mathematics-economics-basic-sciences"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "economics_capitalized_cost",
+        "title": "Capitalized Cost",
+        "primaryCourseId": "engineering-economics",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-mathematics-economics-basic-sciences"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "economics_depreciation",
+        "title": "Depreciation",
+        "primaryCourseId": "engineering-economics",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-mathematics-economics-basic-sciences"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "economics_breakeven",
+        "title": "Break-Even Analysis",
+        "primaryCourseId": "engineering-economics",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-mathematics-economics-basic-sciences"
+        ],
+        "classification": "repository-topic"
       }
     ],
     "multipleChoiceBanks": [
