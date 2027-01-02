@@ -80,7 +80,7 @@ jobs:
       - name: Build generated JavaScript from TypeScript
         run: npm run build
       - name: Render seeded statement corpus
-        run: node --import ./scripts/ci/alias_loader.mjs scripts/build/render_statement_review_corpus.mjs
+        run: deno run -A scripts/build/render_statement_review_corpus.mjs
       - uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f
         with:
           name: statement-review-corpus

@@ -122,7 +122,7 @@ jobs:
           path: ~/.cache/ms-playwright
           key: ${{ steps.playwright-cache.outputs.cache-primary-key }}
       - name: Render and verify desktop/mobile diagrams
-        run: node --import ./scripts/ci/alias_loader.mjs scripts/browser/verify_spatial_visual.js
+        run: deno run -A scripts/browser/verify_spatial_visual.js
       - name: Upload rendered screenshots and vector atlas evidence
         if: always()
         uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0

@@ -25,8 +25,8 @@ interface Report {
 const reports: Report[] = [];
 for (let run = 0; run < RUNS; run++) {
   const output = execFileSync(
-    process.execPath,
-    ["--import", "./scripts/ci/alias_loader.mjs", "./scripts/benchmarks/benchmark_generation.js"],
+    "deno",
+    ["run", "-A", "./scripts/benchmarks/benchmark_generation.ts"],
     { cwd: ROOT, encoding: "utf8", env, maxBuffer: 64 * 1024 * 1024 }
   );
   reports.push(JSON.parse(output) as Report);

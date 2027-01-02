@@ -133,7 +133,7 @@ jobs:
           required_workflows_file="$RUNNER_TEMP/release-required-workflows.json"
           (
             cd policy-source
-            CHANGED_PATHS_FILE="$changed_paths_file" REQUIRED_WORKFLOWS_FILE="$required_workflows_file" node --import ./scripts/ci/alias_loader.mjs --input-type=module <<'NODE'
+            CHANGED_PATHS_FILE="$changed_paths_file" REQUIRED_WORKFLOWS_FILE="$required_workflows_file" node --input-type=module <<'NODE'
           import fs from "node:fs";
           import path from "node:path";
           import { createRequire } from "node:module";

@@ -105,17 +105,17 @@ jobs:
       - name: Verify canonical Playwright harness readiness and context isolation
         run: node scripts/browser/verify_browser_harness.js
       - name: Verify real learner journeys across independent activities
-        run: node --import ./scripts/ci/alias_loader.mjs scripts/browser/verify_learner_journeys_browser.js
+        run: deno run -A scripts/browser/verify_learner_journeys_browser.js
       - name: Verify equation-identification KaTeX and DAG interaction
         run: node scripts/browser/verify_equation_selection_browser.js
       - name: Verify app-mode and Study activity refresh persistence
-        run: node --import ./scripts/ci/alias_loader.mjs scripts/browser/verify_study_persistence_browser.js
+        run: deno run -A scripts/browser/verify_study_persistence_browser.js
       - name: Verify pressure-unit dial clicks and conversions on desktop/mobile
         run: node scripts/browser/verify_pressure_unit_browser.js
       - name: Run desktop and mobile startup benchmarks
         run: |
           set -o pipefail
-          node --import ./scripts/ci/alias_loader.mjs scripts/benchmarks/benchmark_browser_startup.js | tee browser-performance.log
+          deno run -A scripts/benchmarks/benchmark_browser_startup.js | tee browser-performance.log
       - name: Upload browser performance report
         if: always()
         uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0

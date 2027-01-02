@@ -112,27 +112,21 @@ function runCommand(command: string, args: readonly string[]): PreflightStepResu
   return { ok: true, output: stdout };
 }
 
-if (process.argv[1] && /preflight\.(?:js|ts)$/.test(process.argv[1].replace(/\\/g, "/"))) {
-  const aliasLoader = path.join(ROOT, "scripts", "ci", "alias_loader.mjs");
+if (process.argv[1] && /preflight/.test(process.argv[1])) {
   const testFiles = process.argv.slice(2);
   const steps: PreflightStep[] = [
-    { name: "build", run: () => runCommand("npm", ["run", "build"]) },
+    { name: "build", run: () => runCommand("deno", ["task", "build"]) },
     {
       name: "tests",
       run: () => {
         for (const file of testFiles) {
-          const result = runCommand(process.execPath, [
-            "--import",
-            aliasLoader,
-            "--test",
-            file
-          ]);
+          const result = runCommand("deno", ["test", "-A", "--no-check", file]);
           if (!result.ok) return result;
         }
         return { ok: true };
       }
     },
-    { name: "verify:agent-rules", run: () => runCommand("npm", ["run", "verify:agent-rules"]) },
+    { name: "verify:agent-rules", run: () => runCommand("deno", ["task", "verify:agent-rules"]) },
     {
       name: "head",
       run: () => {

@@ -51,7 +51,7 @@ jobs:
         run: npm run build
 
       - name: Compare Lean reference vectors with production TypeScript functions
-        run: node --import ./scripts/ci/alias_loader.mjs scripts/governance/verify_study_session_formal_conformance.mjs
+        run: deno run -A scripts/governance/verify_study_session_formal_conformance.mjs
 
   tla-model-check:
     runs-on: ubuntu-24.04

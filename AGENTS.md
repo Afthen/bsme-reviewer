@@ -75,9 +75,9 @@ Before changing equation reasoning, cross-subject discovery, generated problems,
 
 ## Execution protocol
 
-- **Single agent:** Use one reasoning/execution agent. Subagents are allowed only for wide search and read-only review, not for small edits; the parent owns the work, the edits, and the verification, and a subagent never certifies its own or the parent's change. Each subagent spends requests from the same hourly pool as the parent, so keep fan-out small and skip subagents when a direct read or grep suffices. Deterministic CI jobs and read-only inspections may run concurrently.
+- **Single agent:** Use one reasoning/execution agent; do not spawn sub-agents or parallel autonomous agents. Deterministic CI jobs and read-only inspections may run concurrently.
 - **Branches & integration:** `main` is the sole product line. Use short-lived feature branches and reviewable PRs; stack only for genuine technical dependencies. Reconcile exact base/head before mutations; never force-push or blind-reset. Prefer GitHub-native issues/PRs/Actions/branch protection over custom coordination databases.
-- **E-21 strict issue <-> PR <-> branch bijection (exemptions: owner-action, parked):** Every open implementation issue has exactly one open owning PR, and every open PR has exactly one open implementation issue with exactly one `Closes #N` and exactly one dedicated feature branch. One issue/PR/branch owns one coherent, independently verifiable outcome (including its TS source, generated JS, tests, schemas, and docs). Stale or merged feature branches must be promptly cleaned up post-merge (using branch lifecycle and cleanup automation) so that abandoned branches do not accumulate. Issues carrying the exact `<!-- external-prerequisite: owner-action -->` marker are owner-managed prerequisites excluded from bijection and must never be closed by implementation PRs. Issues carrying a `parked` or `queue` label are intentionally queued with no owning PR yet; the agent adds the label when parking an issue and removes it when the issue is claimed (a PR opens that closes it). Reconcile live open inventory after every issue/PR/branch transition.
+- **E-21 strict issue <-> PR <-> branch bijection (no exemptions except owner-action):** Every open implementation issue has exactly one open owning PR, and every open PR has exactly one open implementation issue with exactly one `Closes #N` and exactly one dedicated feature branch. One issue/PR/branch owns one coherent, independently verifiable outcome (including its TS source, generated JS, tests, schemas, and docs). Stale or merged feature branches must be promptly cleaned up post-merge (using branch lifecycle and cleanup automation) so that abandoned branches do not accumulate. Issues carrying the exact `<!-- external-prerequisite: owner-action -->` marker are owner-managed prerequisites excluded from bijection and must never be closed by implementation PRs. Reconcile live open inventory after every issue/PR/branch transition.
 - **Coherent batching & root-cause fixes:** Trace the full affected path and group failures by root cause before editing. Commit related source, strict TS, emitted JS, tests, schemas, docs, and workflow changes as one batch (no per-file/per-assertion/micro-fix commits).
 - **Canonical status & failure ledger (M-07):** On active issues/PRs with recurring state or consequential failed/abandoned attempts, maintain exactly one top-level comment starting with `<!-- authored-by:assistant | canonical-status -->`. Paginate all comments to find it, diff before writing (no-op refreshes make no mutation), and keep one cumulative `## Failure ledger` (approach, observed failure + evidence, cause, corrective action/why not to retry, links). Never scatter separate failure or per-commit comments.
 - **Automation triggers:** Never close/reopen an active issue or PR solely to trigger a workflow; prefer `workflow_dispatch` or validated body-edit triggers.
@@ -89,16 +89,6 @@ Before changing equation reasoning, cross-subject discovery, generated problems,
 ## Execution environments & governance bootstrap
 
 - **Governance bootstrap mode:** When explicitly implementing, repairing, migrating, or simplifying repository governance itself, incomplete governance rules/audits under construction are implementation targets—not blockers. Use the direct branch/PR path and working application CI while keeping the folded universal invariants, least privilege, privacy, and exact-head verification intact.
-
-## Agent-aware queue protocol
-
-- The queue is the open GitHub issues plus the stacked PRs that close them, in stack order. GitHub's live state is authoritative (see Authority and artifact map; never substitute chat summaries or stale indexes).
-- Claim before any edit: add a comment `claimed by <chat title> at <time>` plus an assignee or label the repo can show. Never take an issue another agent holds; release the claim when you stop.
-- Park an issue that will sit open without a PR: add a `parked` (or `queue`) label and remove it the moment a PR opens that closes the issue. Parked issues are skipped by the Issue-PR Bijection check; an unlabeled issue with no PR older than the grace window still fails it.
-- One worktree and one branch per issue. Never edit in another issue's worktree, and never in the shared folder (see Working under a request limit).
-- Two agents never touch the same files at once. If the next issue needs a file another open PR edits, stack it on that PR's branch and say so, or pick a different issue.
-- End of a turn: push, set auto-merge (squash) on green checks, release claims for anything not finished, and state which claims this chat still holds.
-- After the branch is pushed, remove your own worktree: `git worktree remove <path>`, then `git worktree prune`. Leave no temp files or stray `wt-*` folders. `npm run check:worktrees` lists leftovers with the fix command; CI fails on a leftover worktree.
 
 ## Strict TypeScript migration
 
@@ -130,10 +120,7 @@ Machine-enforced (see `npm run verify:agent-rules`): no hand-written JS outside 
 - Never poll a running command. Start it once, wait once.
 - On a BYOK route, commit and push work in progress before a long run, so a restart continues from `git log` and `git status`.
 - Use your own `git worktree` for your branch. Never run `git stash`, `git checkout`, or `git commit` in a folder that another agent shares.
-- Subagents share the same request pool as the parent: use them for search and review only, put the facts in the prompt, push once, and stop instead of waiting on checks.
 - Run `npm run verify:agent-rules` after you edit source. It fails on hand-written JS and committed generated output before you push.
-- Run `npm run preflight` first for the combined build, tests, agent-rules, and pushed-head check before opening a PR.
-- Stray gitlinks (mode `160000`) without a `.gitmodules` entry are blocked by `scripts/ci/check_no_stray_gitlinks.ts` (`npm run check:no-stray-gitlinks`).
 
 ## Working rules learned from real turns
 
@@ -149,18 +136,6 @@ Machine-enforced (see `npm run verify:agent-rules`): no hand-written JS outside 
 - Rebase a stacked branch with `git rebase --onto origin/main <old-head>` after its lower PR was squash merged.
 - Name real skill folders from `.agents/skills`; there is no aggregated skill file.
 - Tests create their own scratch directory with `fs.mkdtempSync`.
-
-## Looking at a screen
-
-- `npm run see -- <screen>` builds the app, serves it locally, opens Chromium headlessly, and saves `screenshots/<screen>.png` (for example `npm run see -- mastery`). Screens: `study`, `mastery`, `atlas`, `mock-exam`. Chromium is installed with `node node_modules/playwright-core/cli.js install chromium`. The command is optional and stays out of CI when Chromium is missing.
-- Read the existing test or harness that already covers the flow before the first edit (the diesel fix waited on `#view-study .study-lesson` while `verify_learner_journeys_browser.ts` showed the class sits on the `#view-study` root).
-- Push once: put the `origin/main` merge and every fix in a single push (a split push let auto-merge fire at the intermediate commit).
-- When you open an issue for a PR, open the PR in the same turn; the bijection check fails while an issue has no owning PR (parked/queued issues carrying a `parked` or `queue` label are the only exception).
-
-## Writing and reporting rules
-
-- Write in plain English for agent replies, issue and PR text, and docs: short sentences, active voice, one idea per sentence, common words. Source: ASD-STE100 simplified technical English rules, without the approved-word dictionary.
-- Report facts and command output. No praise of your own work and no padding. Say plainly what you did not do. Enforced by `.agents/skills/no-prose/SKILL.md` and review.
 
 ## Path aliases
 
