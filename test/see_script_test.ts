@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
-import { buildDemoSeed, DEMO_DEVICE_ID, DEMO_SCREENS, filterVisibleTapTargets, findControlProblems } from "../scripts/see_seed.js";
+import { buildDemoSeed, DEMO_DEVICE_ID, DEMO_SCREENS, filterVisibleTapTargets, findControlProblems, formatSeeDump } from "../scripts/see_seed.js";
 import {
   STORAGE_KEY_MASTERY_DEVICE,
   STORAGE_KEY_MASTERY_REPLICAS,
@@ -164,4 +164,16 @@ test("control problem check reports clean, duplicate, and inert controls", () =>
     { label: "Help", enabled: true, hasHandler: false, navigationTarget: null, clickable: true }
   ]);
   assert.deepEqual(inert, [{ kind: "inert", label: "Help" }]);
+});
+
+test("see dump format groups entries by region in reading order", () => {
+  const dump = formatSeeDump([
+    { region: "main", role: "heading", name: "Title", bbox: { x: 10, y: 20, width: 100, height: 30 }, fontSize: 24, headingLevel: 1, disabled: false, inert: false, href: null },
+    { region: "header", role: "link", name: "Home", bbox: { x: 5, y: 5, width: 40, height: 20 }, fontSize: 14, headingLevel: null, disabled: false, inert: false, href: "/" }
+  ]);
+  assert.match(dump, /^## header/m);
+  assert.match(dump, /## main/);
+  assert.ok(dump.indexOf("## header") < dump.indexOf("## main"));
+  assert.match(dump, /heading h1 "Title"/);
+  assert.match(dump, /link "Home"/);
 });

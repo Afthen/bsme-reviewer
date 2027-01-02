@@ -2,7 +2,7 @@ import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright-core";
-import { buildDemoSeed, DEMO_SCREENS, filterVisibleTapTargets, findControlProblems } from "./see_seed.js";
+import { buildDemoSeed, DEMO_SCREENS, filterVisibleTapTargets, findControlProblems, formatSeeDump } from "./see_seed.js";
 import { STUDY_ACTIVITY_STORAGE_KEY } from "@core/study/study_preferences.js";
 import { SELECTED_TOPICS_KEY } from "@core/study/selection_storage.js";
 import { LESSON_SEEN_STORAGE_KEY } from "@core/study/lesson_storage.js";
@@ -202,7 +202,78 @@ const runOne = async (screen: string): Promise<void> => {
     throw new Error(`${screen}: control problems: ${controlProblems.map(problem => problem.kind + " \"" + problem.label + "\"").join(", ")}`);
   }
 
+  const dumpEntries = await pageForRun.evaluate(() => {
+    const regions = ["header", "nav", "main", "aside", "footer"] as const;
+    const regionOf = (el: Element): string => {
+      for (const r of regions) {
+        if (el.closest(r)) return r;
+      }
+      return "other";
+    };
+    const roleOf = (el: Element): string => {
+      const r = el.getAttribute("role");
+      if (r) return r;
+      const tag = el.tagName.toLowerCase();
+      if (/^h[1-6]$/.test(tag)) return "heading";
+      if (tag === "button") return "button";
+      if (tag === "a") return "link";
+      if (tag === "input") return "textbox";
+      if (tag === "select") return "combobox";
+      if (tag === "textarea") return "textbox";
+      if (tag === "nav") return "navigation";
+      if (tag === "main") return "main";
+      if (tag === "header") return "banner";
+      if (tag === "footer") return "contentinfo";
+      if (tag === "aside") return "complementary";
+      return tag;
+    };
+    const nameOf = (el: Element): string => {
+      const aria = el.getAttribute("aria-label");
+      if (aria) return aria;
+      const title = el.getAttribute("title");
+      if (title) return title;
+      const placeholder = el.getAttribute("placeholder");
+      if (placeholder) return placeholder;
+      if (el instanceof HTMLInputElement && el.value) return el.value;
+      return (el.textContent ?? "").trim();
+    };
+    const headingLevel = (el: Element): number | null => {
+      const m = el.tagName.toLowerCase().match(/^h([1-6])$/);
+      if (m) return Number(m[1]);
+      const ariaLevel = el.getAttribute("aria-level");
+      if (ariaLevel) return Number(ariaLevel);
+      return null;
+    };
+    const candidates = Array.from(document.querySelectorAll("h1,h2,h3,h4,h5,h6,button,a,input,select,textarea,[role]"));
+    return candidates.map(el => {
+      const rect = el.getBoundingClientRect();
+      const style = getComputedStyle(el);
+      const hidden = (el as HTMLElement).hidden || style.display === "none" || style.visibility === "hidden" || rect.width === 0 || rect.height === 0;
+      if (hidden) return null;
+      const disabled = (el as HTMLButtonElement).disabled === true || el.getAttribute("aria-disabled") === "true";
+      const hasHandler = el.hasAttribute("data-bsme-click") || typeof (el as any).onclick === "function" || el.getAttribute("onclick") !== null;
+      const navigationTarget = el.getAttribute("href") || el.getAttribute("data-sidebar-nav") || el.getAttribute("data-nav") || el.getAttribute("data-view") || el.getAttribute("data-route");
+      const inert = !disabled && !hasHandler && !navigationTarget && el.matches("button, [role=\"button\"]");
+      return {
+        region: regionOf(el),
+        role: roleOf(el),
+        name: nameOf(el),
+        bbox: { x: rect.x, y: rect.y, width: rect.width, height: rect.height },
+        fontSize: parseFloat(style.fontSize) || 0,
+        headingLevel: headingLevel(el),
+        disabled,
+        inert,
+        href: el.getAttribute("href")
+      };
+    }).filter((x): x is NonNullable<typeof x> => x !== null);
+  });
+  const dumpText = formatSeeDump(dumpEntries as any);
   const outDir = path.join(ROOT, "screenshots");
+  fs.mkdirSync(outDir, { recursive: true });
+  const dumpPath = path.join(outDir, `${screen}.txt`);
+  fs.writeFileSync(dumpPath, dumpText);
+  console.log(`dump saved: ${dumpPath}`);
+  console.log(dumpText);
   fs.mkdirSync(outDir, { recursive: true });
   const outPath = path.join(outDir, `${screen}.png`);
   await pageForRun.screenshot({ path: outPath, fullPage: true });
