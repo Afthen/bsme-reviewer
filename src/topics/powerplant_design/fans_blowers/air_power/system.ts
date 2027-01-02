@@ -1,6 +1,9 @@
-export interface SysOpts { readonly sys?: string | null; readonly rng?: () => number; }
-export interface Sys { readonly sys: string; readonly x: number; readonly y: number; readonly _names: Readonly<Record<string,string>>; readonly _u: Readonly<Record<string,string>>; }
-export function createSystem({ sys = null, rng = Math.random }: SysOpts = {}): Sys {
-  const x = 1; const y = x;
-  return { sys: sys || "SI", x, y, _names: { x: "X", y: "Y" }, _u: { x: "dimless", y: "dimless" } };
+import { VARS } from "./schema.js";
+import { projectTopicSystem } from "@core/knowledge/topic_system_projection.js";
+import type { ProjectedTopicSystem, TopicSystem } from "@core/knowledge/topic_system_projection.js";
+export interface FanAirPowerSystemOptions { readonly sys?: TopicSystem; readonly rng?: () => number; }
+export function createSystem({ sys = "SI", rng = Math.random }: FanAirPowerSystemOptions = {}): ProjectedTopicSystem {
+  const Q = 2.5, dp = 400, eta = 0.70;
+  const P = Q * dp / eta;
+  return projectTopicSystem(VARS, { Q, dp, eta, P }, sys);
 }
