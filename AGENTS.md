@@ -98,6 +98,7 @@ Before changing equation reasoning, cross-subject discovery, generated problems,
 - One worktree and one branch per issue. Never edit in another issue's worktree, and never in the shared folder (see Working under a request limit).
 - Two agents never touch the same files at once. If the next issue needs a file another open PR edits, stack it on that PR's branch and say so, or pick a different issue.
 - End of a turn: push, set auto-merge (squash) on green checks, release claims for anything not finished, and state which claims this chat still holds.
+- After the branch is pushed, remove your own worktree: `git worktree remove <path>`, then `git worktree prune`. Leave no temp files or stray `wt-*` folders. `npm run check:worktrees` lists leftovers with the fix command; CI fails on a leftover worktree.
 
 ## Strict TypeScript migration
 
