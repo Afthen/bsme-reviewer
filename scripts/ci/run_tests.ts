@@ -15,16 +15,13 @@ import { checkLedger } from "./validate_correction_ledger.js";
 
 const ROOT = process.cwd();
 const TMP_DIR = path.join(ROOT, "tmp");
-const ALIAS_LOADER = pathToFileURL(path.join(ROOT, "scripts", "ci", "alias_loader.mjs")).href;
-process.env.NODE_OPTIONS = [process.env.NODE_OPTIONS, `--import ${ALIAS_LOADER}`].filter(Boolean).join(" ");
 const OUT_FILE = path.join(TMP_DIR, "test_out.txt");
-
 fs.mkdirSync(TMP_DIR, { recursive: true });
 
 // 1. Verify generated registries without mutating committed source files.
-const genReg = "scripts/build/gen_registry.js";
-if (fs.existsSync(genReg)) {
-  execFileSync(process.execPath, ["--import", ALIAS_LOADER, genReg, "--check"], { cwd: ROOT, stdio: "inherit" });
+const genReg = "scripts/build/gen_registry.ts";
+if (fs.existsSync(path.join(ROOT, genReg))) {
+  execFileSync("deno", ["run", "-A", genReg, "--check"], { cwd: ROOT, stdio: "inherit" });
 }
 
 // 2. Validate the correction ledger schema before running tests.
@@ -74,7 +71,6 @@ const testFiles = selectTestFiles(availableTestFiles, {
 });
 
 const extraArgs = process.argv.slice(2);
-const reporterPath = "./scripts/ci/quiet_reporter.js";
 const TEST_CONCURRENCY = 4;
 const logStream = fs.createWriteStream(OUT_FILE, { flags: "w", encoding: "utf8" });
 
@@ -87,10 +83,12 @@ function runTestFile(file) {
     let hasSummary = false;
     process.stdout.write(`[test] Running ${file}\n`);
     logStream.write(`[test] Running ${file}\n`);
-    const child = spawn(process.execPath, [
-      "--import", ALIAS_LOADER,
-      "--test",
-      `--test-reporter=${reporterPath}`,
+    const child = spawn("deno", [
+      "test",
+      "-A",
+      "--no-check",
+      "--preload",
+      "./scripts/ci/deno_require_alias.ts",
       file,
       ...extraArgs
     ], {

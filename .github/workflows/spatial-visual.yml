@@ -90,6 +90,10 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      - name: Set up Deno
+        uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed
+        with:
+          deno-version: v2.9.5
       - name: Build generated JavaScript from TypeScript
         run: npm run build
       - name: Restore shared pinned Playwright Chromium cache
@@ -122,7 +126,7 @@ jobs:
           path: ~/.cache/ms-playwright
           key: ${{ steps.playwright-cache.outputs.cache-primary-key }}
       - name: Render and verify desktop/mobile diagrams
-        run: node --import ./scripts/ci/alias_loader.mjs scripts/browser/verify_spatial_visual.js
+        run: deno run -A scripts/browser/verify_spatial_visual.js
       - name: Upload rendered screenshots and vector atlas evidence
         if: always()
         uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0

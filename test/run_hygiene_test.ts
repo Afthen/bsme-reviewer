@@ -957,7 +957,7 @@ test("browser and spatial acceptance workflows are exact-head ready-PR gates", (
 test("TypeScript output freshness is checked at build level, not by per-module transpile snapshots", () => {
   const workflow = readWorkflow(".github/workflows/tests.yml");
   const scripts = workflowRunScripts(workflow, "typescript");
-  assert.ok(scripts.some(script => script.includes("npm run build")));
-  assert.ok(scripts.some(script => script.includes("npm run verify:types")));
+  assert.ok(scripts.some(script => script.includes("deno task build")));
+  assert.ok(scripts.some(script => script.includes("deno task verify:types")));
   assert.ok(!scripts.some(script => script.includes("git diff --exit-code -- src")));
 });

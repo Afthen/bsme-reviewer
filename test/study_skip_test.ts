@@ -96,7 +96,7 @@ test("skip records a skip event with no credit and moves to a different next ite
 });
 
 test("skip changes no mastery evidence, success count, or streak state in persisted state", () => {
-  localStorage.clear();
+  globalThis.localStorage.clear();
   const equation = { id: "eq_skip", baseFormula: "x = a + b" };
   const topic = { id: "skip_topic", equations: [equation] };
   configureMasteryModel([topic]);

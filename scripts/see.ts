@@ -7,7 +7,7 @@ import { STUDY_ACTIVITY_STORAGE_KEY } from "@core/study/study_preferences.js";
 
 const ROOT = process.cwd();
 const PORT = 4173;
-const SCREEN = process.argv[2] ?? "study";
+const SCREEN = (process.argv.slice(2).filter(a => a !== "--")[0]) ?? "study";
 
 if (SCREEN !== "all" && !(DEMO_SCREENS as readonly string[]).includes(SCREEN)) {
   console.error(`Unknown screen "${SCREEN}". Screens: ${DEMO_SCREENS.join(", ")}, all.`);

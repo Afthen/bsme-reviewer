@@ -227,8 +227,27 @@ function evalLatexNode(tex, inTrigArg = false) {
     }
     if (s.startsWith("\\cancel{", i)) {
       const grp = readBalancedGroup(s, i + 7);
-      i = skipOptionalSubSuper(s, grp.nextIdx);
-      tokens.push({ type: "unit", val: 1, pureUnit: true });
+      let nextIdx = grp.nextIdx;
+      let exponent = 1;
+      if (s[nextIdx] === "^") {
+        nextIdx++;
+        if (s[nextIdx] === "{") {
+          const expGroup = readBalancedGroup(s, nextIdx);
+          const expRes = evalLatexNode(expGroup.content, false);
+          if (!Number.isFinite(expRes.val) || expRes.pureUnit) return fail();
+          exponent = expRes.val;
+          nextIdx = expGroup.nextIdx;
+        } else {
+          const digitMatch = s.slice(nextIdx).match(/^(\d+)/);
+          if (!digitMatch) return fail();
+          exponent = Number(digitMatch[1]);
+          nextIdx += digitMatch[1].length;
+        }
+      }
+      i = skipOptionalSubSuper(s, nextIdx);
+      const innerRes = evalLatexNode(grp.content, false);
+      if (!Number.isFinite(innerRes.val)) return fail();
+      tokens.push({ type: innerRes.pureUnit ? "unit" : "num", val: Math.pow(innerRes.val, exponent), pureUnit: innerRes.pureUnit });
       continue;
     }
     if (s.startsWith("\\text{", i)) {

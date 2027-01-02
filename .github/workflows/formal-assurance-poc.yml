@@ -46,12 +46,16 @@ jobs:
 
       - name: Install repository dependencies
         run: npm ci
+      - name: Set up Deno
+        uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed
+        with:
+          deno-version: v2.9.5
 
       - name: Build generated JavaScript from TypeScript
         run: npm run build
 
       - name: Compare Lean reference vectors with production TypeScript functions
-        run: node --import ./scripts/ci/alias_loader.mjs scripts/governance/verify_study_session_formal_conformance.mjs
+        run: deno run -A scripts/governance/verify_study_session_formal_conformance.mjs
 
   tla-model-check:
     runs-on: ubuntu-24.04
@@ -71,7 +75,7 @@ jobs:
 
       - name: Download and verify pinned TLC tool
         env:
-          TLA_TOOLS_SHA256: 660e7b331afbf57249801377f8352d12d953c838bf94e1dedd6b4c42bc6766c8
+          TLA_TOOLS_SHA256: 31fe0a81bb10c68f42b1a3fbfb9b3134122e866bfe6191869291b4d41a55191c
         run: |
           set -euo pipefail
           curl --fail --location --silent --show-error \

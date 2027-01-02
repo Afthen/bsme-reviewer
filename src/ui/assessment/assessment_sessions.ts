@@ -91,7 +91,7 @@ function isMcqSetArray(value: unknown): value is McqSet[] {
 
 function readStoredValue<T>(key: string): T | null {
   try {
-    const value = localStorage.getItem(key);
+    const value = globalThis.localStorage.getItem(key);
     return value ? JSON.parse(value) as T : null;
   } catch {
     return null;
@@ -125,8 +125,8 @@ export function createAssessmentSessionController<TSnapshot>(
 
   const clearSession = (): void => {
     active = false;
-    localStorage.removeItem(GENERATED_MCQ_SETS_KEY);
-    localStorage.removeItem(GENERATED_MCQ_SNAPSHOT_KEY);
+    globalThis.localStorage.removeItem(GENERATED_MCQ_SETS_KEY);
+    globalThis.localStorage.removeItem(GENERATED_MCQ_SNAPSHOT_KEY);
   };
 
   const showNotice = (message: string): void => {
@@ -241,7 +241,7 @@ export function createAssessmentSessionController<TSnapshot>(
         return;
       }
 
-      localStorage.setItem(GENERATED_MCQ_SETS_KEY, JSON.stringify(generatedSets));
+      globalThis.localStorage.setItem(GENERATED_MCQ_SETS_KEY, JSON.stringify(generatedSets));
       active = true;
       const onComplete = (): void => {
         clearSession();
@@ -256,7 +256,7 @@ export function createAssessmentSessionController<TSnapshot>(
         return;
       }
       const snapshot = dependencies.mcq.getMcqStudySnapshot();
-      if (snapshot !== null) localStorage.setItem(GENERATED_MCQ_SNAPSHOT_KEY, JSON.stringify(snapshot));
+      if (snapshot !== null) globalThis.localStorage.setItem(GENERATED_MCQ_SNAPSHOT_KEY, JSON.stringify(snapshot));
     } catch (error) {
       console.error("Generated MCQ review could not start:", error);
       showNotice("Generated MCQ review could not start. Check the selected topic data and try again.");
@@ -268,7 +268,7 @@ export function createAssessmentSessionController<TSnapshot>(
   document.addEventListener(dependencies.mcq.eventName, () => {
     if (!active) return;
     const snapshot = dependencies.mcq.getMcqStudySnapshot();
-    if (snapshot !== null) localStorage.setItem(GENERATED_MCQ_SNAPSHOT_KEY, JSON.stringify(snapshot));
+    if (snapshot !== null) globalThis.localStorage.setItem(GENERATED_MCQ_SNAPSHOT_KEY, JSON.stringify(snapshot));
   });
 
   const generateStructuredProblem = (

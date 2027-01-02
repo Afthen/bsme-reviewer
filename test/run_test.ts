@@ -1513,6 +1513,8 @@ describe("Linear-Rational CAS, Oracle Guards & Affine Frame Derivations", () => 
     assert.equal(evalLatexMathToNumber("10 \\, \\cfrac{\\text{kg}}{\\text{s}}"), 10);
     const conv = evalLatexMathToNumber("60 \\, \\cfrac{\\text{kg}}{2.20462 \\, \\cancel{\\text{lb}}}");
     assert.ok(Math.abs(conv - 60 / 2.20462) < 1e-4);
+    assert.ok(Math.abs(evalLatexMathToNumber("\\cfrac{\\text{bar}}{100 \\, \\cancel{\\text{kPa}}}") - 0.01) < 1e-9);
+    assert.equal(evalLatexMathToNumber("\\cfrac{2}{3}"), evalLatexMathToNumber("\\frac{2}{3}"));
   });
 
   test("latex_oracle recognizes registered micro unit prefixes without swallowing Greek mu variables", () => {

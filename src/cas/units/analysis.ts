@@ -854,6 +854,18 @@ export function solveUnitAlgebra(
         if (list.length > 0) compensateSharedToken(k, sub.resolvedUnitByTok?.[k]);
       }
       conversionScalars.push(...(sub.conversionScalars || []));
+      if (sub.globalConversionTex) {
+        const subTokens = Object.keys(sub.tokenConversions || {});
+        if (subTokens.length > 0) {
+          for (const k of subTokens) {
+            if (!tokenConversions[k]) tokenConversions[k] = [];
+            const kDepth = getFormulaFractionDepth(branchAst, k) || 0;
+            tokenConversions[k].push(kDepth >= 2 ? sub.globalConversionTex.replaceAll("\\cfrac", "\\tfrac") : sub.globalConversionTex);
+          }
+        } else {
+          globalConversionTex = (globalConversionTex || "") + sub.globalConversionTex;
+        }
+      }
     };
 
     const unfactoredSums: UnfactoredSum[] = [];

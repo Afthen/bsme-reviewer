@@ -41,6 +41,10 @@ jobs:
 
       - name: Install repository dependencies
         run: npm ci
+      - name: Set up Deno
+        uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed
+        with:
+          deno-version: v2.9.5
       - name: Build generated JavaScript from TypeScript
         run: npm run build
 
@@ -66,7 +70,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/bombadil-artifacts"
-          node --import ./scripts/ci/alias_loader.mjs scripts/bombadil/serve.mjs > "$RUNNER_TEMP/bombadil-server.log" 2>&1 &
+          deno run -A scripts/bombadil/serve.mjs > "$RUNNER_TEMP/bombadil-server.log" 2>&1 &
           server_pid=$!
           trap 'kill "$server_pid" 2>/dev/null || true' EXIT
 
