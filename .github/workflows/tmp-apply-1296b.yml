@@ -1,0 +1,25 @@
+name: tmp-apply-1296b
+on:
+  push:
+    branches:
+      - feat/issue-1296-study-pilot
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feat/issue-1296-study-pilot
+          fetch-depth: 0
+      - name: Apply see script update
+        run: |
+          git apply --whitespace=nowarn tmp1296/extra.diff
+          git config user.name "Afthen"
+          git config user.email "1310malgapo@gmail.com"
+          git add scripts/see.ts
+          git commit -m "chore: finish Study pilot see script update"
+          git rm tmp1296/extra.diff .github/workflows/tmp-apply-1296b.yml
+          git commit -m "chore: remove temporary see patch files"
+          git push origin HEAD:feat/issue-1296-study-pilot
