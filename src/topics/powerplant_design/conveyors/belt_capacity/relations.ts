@@ -1,4 +1,4 @@
-import type { RelationSpec } from "@core/knowledge/relation_builder.js";
+import { defineRelation } from "@core/knowledge/relation_builder.js";
 export const RELS = Object.freeze([
-  { id: "eq_conveyors_belt_capacity", name: "Relation", canonicalTex: "y = x", baseFormula: "y = x", nodes: ["x","y"] }
-] satisfies readonly RelationSpec[]);
+  defineRelation({ id: "eq_belt_cap", name: "Belt Conveyor Capacity", canonicalTex: "Q = 3600 A v rho", formula: "Q = 3600 * A * v * rho" })
+]);

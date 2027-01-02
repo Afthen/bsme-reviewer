@@ -1,4 +1,4 @@
-import type { RelationSpec } from "@core/knowledge/relation_builder.js";
+import { defineRelation } from "@core/knowledge/relation_builder.js";
 export const RELS = Object.freeze([
-  { id: "eq_pumps_npsh", name: "Relation", canonicalTex: "y = x", baseFormula: "y = x", nodes: ["x","y"] }
-] satisfies readonly RelationSpec[]);
+  defineRelation({ id: "eq_npsh", name: "Available NPSH", canonicalTex: "NPSH_A = (p_atm - p_v)/(rho g) + z - h_f", formula: "NPSH_A = (p_atm - p_v) / (rho * g) + z - h_f" })
+]);

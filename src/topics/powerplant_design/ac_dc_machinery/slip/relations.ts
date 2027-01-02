@@ -1,4 +1,5 @@
-import type { RelationSpec } from "@core/knowledge/relation_builder.js";
+import { defineRelation } from "@core/knowledge/relation_builder.js";
 export const RELS = Object.freeze([
-  { id: "eq_ac_dc_machinery_slip", name: "Relation", canonicalTex: "y = x", baseFormula: "y = x", nodes: ["x","y"] }
-] satisfies readonly RelationSpec[]);
+  defineRelation({ id: "eq_sync_speed", name: "Synchronous Speed", canonicalTex: "ns = 120 f / P", formula: "ns = 120 * f / P" }),
+  defineRelation({ id: "eq_slip", name: "Slip", canonicalTex: "s = (ns - n)/ns", formula: "s = (ns - n) / ns" })
+]);
