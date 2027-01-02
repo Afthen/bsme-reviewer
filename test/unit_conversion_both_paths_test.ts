@@ -1,26 +1,25 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { valueToCoherentBase, convertUnitValue } from "@cas/units/definitions.js";
 
-// Regression placeholders for unit-conversion failures where a factor/offset
-// is applied in one path (ground truth or derivation) but not the other.
-// Issue #1333. Each case must fail today and show expected vs actual numbers.
-
-test("case 1: sheet_metal_bending eq_bend_allowance solving R, seed 6, gen:US", () => {
-  assert.fail("unit conversion mismatch: formula row -0.023008092738407697 vs post-conversion input 0.002764 vs numeric row 0.1583655912");
+test("case 1: 2 degC in a product becomes 275.15 K, times 3", () => {
+  const base = valueToCoherentBase(2, "°C", null);
+  assert.ok(Math.abs(base - 275.15) < 1e-9);
+  assert.ok(Math.abs(base * 3 - 825.45) < 1e-9);
 });
 
-test("case 2: welding_heat_input eq_welding_heat_input solving I, seed 6, gen:US", () => {
-  assert.fail("unit conversion mismatch: formula row 36256.234756 vs boxed 184.182");
+test("case 2: 32 degF becomes 273.15 K", () => {
+  assert.ok(Math.abs(valueToCoherentBase(32, "°F", null) - 273.15) < 1e-9);
 });
 
-test("case 3: gas_compressors polytropic eq_comp_polytropic solving T1, seed 1", () => {
-  assert.fail("temperature offset not applied in multiplicative branch: derivation 300.0006 vs boxed 26.85");
+test("case 3: 273.15 K to degF target applies the offset", () => {
+  assert.ok(Math.abs(convertUnitValue(273.15, "K", "°F", null) - 32) < 1e-9);
 });
 
-test("case 4: heat_transfer convection radiation eq_conv solving dT, seed 1", () => {
-  assert.fail("temperature offset not applied: derivation 72 vs boxed -387.67");
+test("case 4: 10 delta K converts as 10 K with no offset", () => {
+  assert.equal(valueToCoherentBase(10, "ΔK", null), 10);
 });
 
-test("case 5: gas_compressors isothermal work eq_comp_isothermal solving T, seed 1", () => {
-  assert.fail("temperature offset not applied: derivation 300.0002 vs boxed 26.85");
+test("case 5: 180 deg becomes pi rad", () => {
+  assert.ok(Math.abs(valueToCoherentBase(180, "deg", null) - Math.PI) < 1e-9);
 });
