@@ -8429,6 +8429,356 @@
           "prc-machine-design-materials-shop-practice"
         ],
         "classification": "repository-topic"
+      },
+      {
+        "contentId": "pumps_power",
+        "title": "Pump Power and Efficiency",
+        "primaryCourseId": "fluid-machineries",
+        "secondaryCourseIds": [
+          "industrial-plant-engineering"
+        ],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "pumps_affinity_laws",
+        "title": "Pump Affinity Laws",
+        "primaryCourseId": "fluid-machineries",
+        "secondaryCourseIds": [
+          "industrial-plant-engineering"
+        ],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "pumps_npsh",
+        "title": "Net Positive Suction Head",
+        "primaryCourseId": "fluid-machineries",
+        "secondaryCourseIds": [
+          "industrial-plant-engineering"
+        ],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "fans_blowers_air_power",
+        "title": "Fan Air Power",
+        "primaryCourseId": "fluid-machineries",
+        "secondaryCourseIds": [
+          "industrial-plant-engineering"
+        ],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "fans_blowers_fan_laws",
+        "title": "Fan Laws",
+        "primaryCourseId": "fluid-machineries",
+        "secondaryCourseIds": [
+          "industrial-plant-engineering"
+        ],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "fans_blowers_types",
+        "title": "Fan and Blower Types",
+        "primaryCourseId": "fluid-machineries",
+        "secondaryCourseIds": [
+          "industrial-plant-engineering"
+        ],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "gas_compressors_work",
+        "title": "Isothermal Compression Work",
+        "primaryCourseId": "fluid-machineries",
+        "secondaryCourseIds": [
+          "industrial-plant-engineering"
+        ],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "gas_compressors_polytropic",
+        "title": "Polytropic Compression Work",
+        "primaryCourseId": "fluid-machineries",
+        "secondaryCourseIds": [
+          "industrial-plant-engineering"
+        ],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "gas_compressors_volumetric",
+        "title": "Compressor Volumetric Efficiency",
+        "primaryCourseId": "fluid-machineries",
+        "secondaryCourseIds": [
+          "industrial-plant-engineering"
+        ],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "heat_transfer_conduction",
+        "title": "Conduction Heat Transfer",
+        "primaryCourseId": "industrial-plant-engineering",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "heat_transfer_convection_radiation",
+        "title": "Convection and Radiation",
+        "primaryCourseId": "industrial-plant-engineering",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "heat_transfer_exchangers",
+        "title": "Heat Exchanger LMTD and NTU",
+        "primaryCourseId": "industrial-plant-engineering",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "industrial_lubrication_viscosity",
+        "title": "Oil Viscosity",
+        "primaryCourseId": "industrial-plant-engineering",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "industrial_lubrication_grades",
+        "title": "Lubricant Grades",
+        "primaryCourseId": "industrial-plant-engineering",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "industrial_lubrication_bearing",
+        "title": "Bearing Lubrication Pressure",
+        "primaryCourseId": "industrial-plant-engineering",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "plant_safety_hazards",
+        "title": "Plant Safety Hazards",
+        "primaryCourseId": "industrial-plant-engineering",
+        "secondaryCourseIds": [
+          "basic-occupational-safety-health"
+        ],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "plant_safety_controls",
+        "title": "Plant Safety Controls",
+        "primaryCourseId": "industrial-plant-engineering",
+        "secondaryCourseIds": [
+          "basic-occupational-safety-health"
+        ],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "plant_safety_law",
+        "title": "Plant Safety Rules",
+        "primaryCourseId": "industrial-plant-engineering",
+        "secondaryCourseIds": [
+          "basic-occupational-safety-health"
+        ],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "pollution_control_air_limits",
+        "title": "Air Pollution Limits",
+        "primaryCourseId": "industrial-plant-engineering",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "pollution_control_water",
+        "title": "Water Pollution Limits",
+        "primaryCourseId": "industrial-plant-engineering",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "pollution_control_devices",
+        "title": "Pollution Control Devices",
+        "primaryCourseId": "industrial-plant-engineering",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "conveyors_belt_capacity",
+        "title": "Belt Conveyor Capacity",
+        "primaryCourseId": "industrial-plant-engineering",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "conveyors_types",
+        "title": "Conveyor Types",
+        "primaryCourseId": "industrial-plant-engineering",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "conveyors_screw",
+        "title": "Screw Conveyor",
+        "primaryCourseId": "industrial-plant-engineering",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "foundations_bearing_pressure",
+        "title": "Foundation Bearing Pressure",
+        "primaryCourseId": "industrial-plant-engineering",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "foundations_static",
+        "title": "Machine Foundation Basics",
+        "primaryCourseId": "industrial-plant-engineering",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "ac_dc_machinery_slip",
+        "title": "Induction Motor Slip",
+        "primaryCourseId": "dc-ac-machinery",
+        "secondaryCourseIds": [
+          "industrial-plant-engineering"
+        ],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "ac_dc_machinery_dc_gen",
+        "title": "DC Generator EMF",
+        "primaryCourseId": "dc-ac-machinery",
+        "secondaryCourseIds": [
+          "industrial-plant-engineering"
+        ],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "ac_dc_machinery_efficiency",
+        "title": "Machine Efficiency",
+        "primaryCourseId": "dc-ac-machinery",
+        "secondaryCourseIds": [
+          "industrial-plant-engineering"
+        ],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "instrumentation_transducers",
+        "title": "Instrument Transducers",
+        "primaryCourseId": "industrial-plant-engineering",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "instrumentation_control_loops",
+        "title": "Control Loop Terms",
+        "primaryCourseId": "industrial-plant-engineering",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "processes_unit_operations",
+        "title": "Unit Operations",
+        "primaryCourseId": "industrial-plant-engineering",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-topic"
       }
     ],
     "multipleChoiceBanks": [

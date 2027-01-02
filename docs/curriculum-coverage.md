@@ -497,3 +497,7 @@ Source: [PRC Resolution No. 57, s. 2013 — official Annex A-3 TOS PDF](https://
 
 **Blueprint rule:** do not silently normalize parent/topic differences, deduplicate source titles, move cognitive counts between columns, or sample by a fabricated normalized weight. A fully faithful exam-form generator must retain the source layers and surface unresolved discrepancies until PRC clarification or an authoritative correction is obtained.
 
+
+## Industrial Plant Engineering topics (#1309)
+
+pumps_power, pumps_affinity_laws, pumps_npsh, fans_blowers_air_power, fans_blowers_fan_laws, fans_blowers_types, gas_compressors_work, gas_compressors_polytropic, gas_compressors_volumetric, heat_transfer_conduction, heat_transfer_convection_radiation, heat_transfer_exchangers

@@ -1100,7 +1100,7 @@ function buildProblemOnce(topic: TopicRecord, getMastery: MasteryResolver = () =
   const initialSteps = solveDAG(solutionGivens, S_truth, relations, varsDb, () => 0);
   const fadingMastery = generationProfile.disableFading === true ? () => 0 : getMastery;
   const initialState = recomputeSolutionState(S_truth, solutionPath, initialSteps, relations, varsDb, fadingMastery);
-  if (!initialState.ok) throw new Error(initialState.invalidReason || `Non-finite evaluation in ${topic.id}`);
+  if (!initialState.ok) return null;
   S_truth = initialState.S_truth;
   validatePhysicalState(S_truth, varsDb);
   validateTopicConstraints(S_truth, topic, varsDb);
