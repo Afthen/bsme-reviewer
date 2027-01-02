@@ -125,6 +125,7 @@ const EXACT_TEST_RULES = Object.freeze([
   { paths: ["src/core/study/learner_knowledge.js"], tests: ["test/learner_knowledge_test.js"] },
   { paths: ["src/core/physics/numerical_quadrature.js"], tests: ["test/numerical_quadrature_test.js"] },
   { paths: ["src/core/knowledge/solution_derivation.js"], tests: ["test/solution_derivation_test.js"] },
+  { paths: ["src/core/knowledge/derivation.ts"], tests: ["test/unit_conversion_both_paths_test.js"] },
   { paths: ["src/core/physics/unit_catalog.js"], tests: ["test/unit_catalog_test.js"] },
   { paths: ["src/core/knowledge/topic_mix.js"], tests: ["test/topic_mix_test.js", "test/topic_mastery_tree_test.js", "test/mastery_selection_test.js"] },
   { paths: ["src/core/knowledge/topic_system_projection.js"], tests: ["test/topic_system_projection_test.js", "test/topic_system_contract_test.js"] },
